@@ -6,7 +6,7 @@
   import ThemePanel from "./ThemePanel.svelte";
   import Icon from "../lib/Icon.svelte";
   import { i18n, t } from "../lib/i18n.svelte";
-  import { prefs, setCue } from "../lib/prefs.svelte";
+  import { prefs, setColumn, setCue } from "../lib/prefs.svelte";
   import Settings from "./Settings.svelte";
   import MediaPanel from "./MediaPanel.svelte";
   import SongPanel from "./SongPanel.svelte";
@@ -76,6 +76,32 @@
   let dragFrom = $state<number | null>(null);
   let dragOver = $state<number | null>(null);
   const endDrag = () => (dragFrom = dragOver = null);
+  // Drag a column divider. The width is read from the live grid track, so it is right in every layout.
+  function trackWidth(which: "svc" | "out") {
+    const tracks = getComputedStyle(document.querySelector("main")!).gridTemplateColumns.split(" ").map(parseFloat);
+    return which === "svc" ? tracks[tracks.length === 4 ? 1 : 0] : tracks[tracks.length - 1];
+  }
+  function gripDown(e: PointerEvent, which: "svc" | "out") {
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX;
+    const w0 = trackWidth(which);
+    const sign = which === "svc" ? 1 : -1;
+    const move = (m: PointerEvent) => setColumn(which, w0 + sign * (m.clientX - x0));
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+  }
+  function gripKey(e: KeyboardEvent, which: "svc" | "out") {
+    const dir = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    setColumn(which, trackWidth(which) + dir * (which === "svc" ? 1 : -1) * 24);
+  }
+
   function drop(to: number) {
     const from = dragFrom;
     endDrag();
@@ -466,7 +492,7 @@
   </div>
 {/if}
 
-<main>
+<main style:--svc={prefs.svc ? `${prefs.svc}px` : undefined} style:--out={prefs.out ? `${prefs.out}px` : undefined}>
   {#if prefs.layout === "c"}
     <nav class="rail" aria-label={t("Primary navigation")}>
       <div role="tablist" aria-label={t("Library")}>{@render tabButtons(20)}</div>
@@ -476,6 +502,27 @@
       </div>
     </nav>
   {/if}
+  <div class="centre">
+    {#if snap && snap.slides.length > 1}
+      <section class="slidepane">
+      <div class="slides" role="group" aria-label={t("Slides")}>
+        <h3>{snap.frame.title}</h3>
+        <div class="grid">
+          {#each snap.slides as cell, i}
+            <button
+              class:active={i === snap.live.slide}
+              aria-current={i === snap.live.slide ? "true" : undefined}
+              onclick={() => command({ type: "goto_slide", slide: i })}
+            >
+              <span class="head"><b>{cell.label || t("Slide")}{i > 0 && cell.label && cell.label === snap.slides[i - 1].label ? ` ${t("(cont.)")}` : ""}</b><span>{i + 1}</span></span>
+              <span class="body">{cell.text}</span>
+              {#if cell.second}<span class="body second">{cell.second}</span>{/if}
+            </button>
+          {/each}
+        </div>
+      </div>
+      </section>
+    {/if}
   <nav class="library">
     {#if prefs.layout !== "c"}<div class="tabs" role="tablist" aria-label={t("Library")}>{@render tabButtons(16)}</div>{/if}
     <div class="tabbody" role="tabpanel" aria-label={t("Bible")} class:off={tab !== "bible"}>
@@ -541,6 +588,7 @@
       <AssistantPanel active={tab === "assistant"} {heard} live={JSON.stringify(snap?.live)} />
     </div>
   </nav>
+  </div>
 
   <section class="service">
     {#if error}<p class="error" role="alert">{error}</p>{/if}
@@ -675,24 +723,6 @@
     {/if}
   {/each}
 </ol>
-    {#if snap && snap.slides.length > 1}
-      <div class="slides" role="group" aria-label={t("Slides")}>
-        <h3>{snap.frame.title}</h3>
-        <div class="grid">
-          {#each snap.slides as cell, i}
-            <button
-              class:active={i === snap.live.slide}
-              aria-current={i === snap.live.slide ? "true" : undefined}
-              onclick={() => command({ type: "goto_slide", slide: i })}
-            >
-              <span class="head"><b>{cell.label || t("Slide")}{i > 0 && cell.label && cell.label === snap.slides[i - 1].label ? ` ${t("(cont.)")}` : ""}</b><span>{i + 1}</span></span>
-              <span class="body">{cell.text}</span>
-              {#if cell.second}<span class="body second">{cell.second}</span>{/if}
-            </button>
-          {/each}
-        </div>
-      </div>
-    {/if}
   </section>
 
   <aside class="side">
@@ -777,6 +807,10 @@
     <h3>{t("OBS")}</h3>
     <ObsScenes />
   </aside>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div class="grip l" role="separator" aria-orientation="vertical" tabindex="0" aria-label={t("Resize the service column")} aria-valuenow={prefs.svc || undefined} onpointerdown={(e) => gripDown(e, "svc")} onkeydown={(e) => gripKey(e, "svc")} ondblclick={() => setColumn("svc", 0)}></div>
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+  <div class="grip r" role="separator" aria-orientation="vertical" tabindex="0" aria-label={t("Resize the output column")} aria-valuenow={prefs.out || undefined} onpointerdown={(e) => gripDown(e, "out")} onkeydown={(e) => gripKey(e, "out")} ondblclick={() => setColumn("out", 0)}></div>
 </main>
 
 <footer>
@@ -800,7 +834,18 @@
 <style>
   .app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100vh; }
   header { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; padding: 0.5rem 1rem; background: var(--surface-gray-1); border-bottom: 1px solid var(--outline-2); }
-  main { display: grid; grid-template-columns: 22rem minmax(0, 1fr) 20rem; min-height: 0; }
+  main { display: grid; grid-template-columns: var(--svc, 22rem) minmax(0, 1fr) var(--out, 20rem); min-height: 0; }
+  /* The service plan comes first, the library (Bible, songs, ...) sits in the middle. */
+  .service { order: 1; }
+  .centre { order: 2; display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; min-width: 0; }
+  .centre > .library { flex: 1; }
+  .slidepane { flex: 0 1 45%; min-height: 8rem; overflow-y: auto; }
+  .side { order: 3; }
+  main { position: relative; }
+  .grip { position: absolute; grid-row: 1; top: 0; bottom: 0; width: 8px; z-index: 2; cursor: col-resize; touch-action: none; }
+  .grip:hover, .grip:focus-visible { background: var(--outline-3); opacity: 0.5; }
+  .grip.l { grid-column: 1 / 2; right: -4px; }
+  .grip.r { grid-column: 3 / 4; left: -4px; }
   .library, .service, .side { min-height: 0; overflow-y: auto; }
   .library { border-right: 1px solid var(--outline-2); }
   .side { border-left: 1px solid var(--outline-2); padding: 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
@@ -824,7 +869,7 @@
   .service { padding: 0.75rem 0; display: flex; flex-direction: column; overflow: hidden; }
   .items { overflow-y: auto; flex: none; }
   .items.split { max-height: 40%; min-height: 5rem; }
-  .slides { flex: 1; min-height: 0; overflow-y: auto; padding: 0.5rem 1rem 0; margin-top: 0.5rem; border-top: 1px solid var(--outline-2); }
+  .slides { padding: 0.75rem 1rem; }
   .slides h3 { margin: 0 0 0.4rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-5); }
   .slides .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.4rem; }
   .slides button { display: flex; flex-direction: column; gap: 0.25rem; align-items: stretch; text-align: left; padding: 0.5rem 0.6rem; font-size: 0.9rem; min-width: 0; }

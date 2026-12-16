@@ -302,6 +302,8 @@ const SW: Record<string, string> = {
   "No saved shows yet. Save one from the editor to reuse it in any service.": "Hakuna maonyesho yaliyohifadhiwa bado. Hifadhi moja kutoka kwa mhariri uitumie tena kwenye ibada yoyote.",
   "Click again to delete": "Bofya tena kufuta",
   "Outside controls": "Vidhibiti vya nje",
+  "Resize the service column": "Badilisha upana wa safu ya huduma",
+  "Resize the output column": "Badilisha upana wa safu ya matokeo",
   "Updates": "Masasisho",
   "Check for updates": "Angalia masasisho",
   "Check when showcore starts": "Angalia showcore inapofunguliwa",

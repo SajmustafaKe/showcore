@@ -16,8 +16,8 @@ The operator window has three columns and a bar along the bottom.
 
 | Where | What it holds |
 |---|---|
-| **Left: the library** | Six tabs: **Bible**, **Songs**, **Services**, **Themes**, **Media**, **Assistant**. Everything you can add to a service. |
-| **Middle: the service** | The running order, and under it the slides of the item you chose. |
+| **Left: the service** | The running order. Click an item to cue it, drag to reorder, **...** for its options. |
+| **Middle: slides and library** | At the top, the slides of the item you chose (click one to jump to it). Below, the library tabs: **Bible**, **Songs**, **Services**, **Themes**, **Media**, **Assistant**. Everything you can add to a service. |
 | **Right: the output** | A small preview of what the audience sees, the on-air indicator, and quick controls: Annotate, Full or Lower third, Alert, Listen for Scripture, Stage message, Timer, OBS. |
 | **Bottom bar** | **Blank screen**, **Prev**, **Next** (or **Take**), what comes next, and the keyboard hints. |
 | **Top bar** | The service name, **Undo**, the Bible version, **Open / refresh outputs**, **Stage monitor**, the Assistant, **Settings**. |
@@ -51,7 +51,7 @@ The main loop is: pick, cue, take.
 5. **Prev** goes back one slide. **Blank screen** (or the C key) clears the screen to the background. Press **Next** to bring text back.
 6. **Undo** (top bar, or Cmd/Ctrl+Z) takes back the last change to the *service* (an item added, removed or moved). It does not change what is on screen.
 
-You can click any slide in the middle column to jump straight to it. The live slide stays in view when a long psalm scrolls.
+You can click any slide in the slides panel at the top of the middle column to jump straight to it. The live slide stays in view when a long psalm scrolls.
 
 Keys, when you are not typing in a box:
 
@@ -95,7 +95,7 @@ Open the **Songs** tab.
 
 The **Services** tab keeps your saved services.
 
-- The open service is the running order in the middle column. Add things from the library tabs. The **...** button on an item opens its options: a **theme** just for that item, **Edit slides** (slide shows), **Note**, **↑ / ↓** to reorder, and **✕** to remove it (press it twice: it asks "Remove?" first).
+- The open service is the running order in the left column. Add things from the library tabs. The **...** button on an item opens its options: a **theme** just for that item, **Edit slides** (slide shows), **Note**, **↑ / ↓** to reorder, and **✕** to remove it (press it twice: it asks "Remove?" first).
 - **Rename**, **Export open service…** (a file you can send to another computer), **Import service…**, and **Copy open service as…** are in the Services tab. **New empty** starts a blank service.
 - **Cue note.** **Note** in an item's options adds a line for the stage monitor, for example "Drummer only". A small dot marks items that have one.
 - **Stage message.** A line you type in the right column appears on the stage monitor only, for the worship team.

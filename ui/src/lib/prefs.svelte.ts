@@ -6,11 +6,19 @@ const read = <T extends string>(key: string, ok: readonly T[], fallback: T): T =
   return ok.includes(v as T) ? (v as T) : fallback;
 };
 
-export const prefs = $state<{ layout: Layout; theme: Theme; cue: boolean; updateCheck: boolean }>({
+// Saved column widths in px; 0 means the layout default.
+const readPx = (key: string) => {
+  const n = Number(typeof localStorage === "undefined" ? 0 : localStorage.getItem(key));
+  return n >= 180 && n <= 900 ? n : 0;
+};
+
+export const prefs = $state<{ layout: Layout; theme: Theme; cue: boolean; updateCheck: boolean; svc: number; out: number }>({
   layout: read("layout", ["a", "b", "c"], "a"),
   theme: read("theme", ["dark", "light", "system"], "dark"),
   cue: read("cue", ["on", "off"], "on") === "on",
   updateCheck: read("updateCheck", ["on", "off"], "on") === "on",
+  svc: readPx("colSvc"),
+  out: readPx("colOut"),
 });
 
 const media = matchMedia("(prefers-color-scheme: dark)");
@@ -41,6 +49,12 @@ export function setCue(cue: boolean) {
 export function setUpdateCheck(on: boolean) {
   prefs.updateCheck = on;
   localStorage.setItem("updateCheck", on ? "on" : "off");
+}
+
+export function setColumn(which: "svc" | "out", px: number) {
+  const v = px ? Math.min(600, Math.max(180, Math.round(px))) : 0;
+  prefs[which] = v;
+  localStorage.setItem(which === "svc" ? "colSvc" : "colOut", String(v));
 }
 
 apply();
