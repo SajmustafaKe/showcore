@@ -1,0 +1,36 @@
+# Builds the macOS apps and attaches them to a GitHub Release when a tag like v0.2.0 is pushed.
+# Not yet run: check the first run's log.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-13, target: x86_64-apple-darwin, name: x64 }
+          - { os: macos-latest, target: aarch64-apple-darwin, name: arm64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm --prefix ui ci
+      - env:
+          CXXFLAGS: "-D_LIBCPP_DISABLE_AVAILABILITY"
+        run: npx tauri build --target ${{ matrix.target }} --bundles app
+      - name: Pack
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          app="target/${{ matrix.target }}/release/bundle/macos/showcore.app"
+          hdiutil create -volname showcore -srcfolder "$app" -ov -format UDZO "showcore-$v-macos-${{ matrix.name }}.dmg"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: showcore-*.dmg
+          generate_release_notes: true

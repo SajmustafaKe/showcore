@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
+
+## 0.1.0 (first public release)
+
+**Run a service**
+- Scripture by reference or by words, with suggestions, a second Bible beneath the first, and 1 to 6 verses per slide. KJV, WEB and a Swahili Bible are included, and you can import your own Zefania-style XML.
+- Songs with sections, an optional translation under each section, lyric search, online lookup (lrclib.net) and import from `.txt`, SongSelect `.usr` and OpenLyrics `.xml`.
+- A service plan with cue then take, blank screen, undo, stage cue notes, per-item themes, export and import of services.
+- Slide shows with a free-position slide editor (undo for deletes, unsaved-changes check) and PowerPoint, PDF and text import (words only).
+- Themes with colours, images and video; full or lower-third output; green and transparent backgrounds; alerts, timers, countdowns, on-screen drawing.
+- Media tools: pictures, video, sound, YouTube, screen share, worship pads, radio, recorder, audience questions and polls.
+
+**Outputs and control**
+- Second-display output, a stage monitor, and a browser source for OBS or vMix.
+- OBS scene switching on going live and on blanking.
+- Phone remote with a link that stays the same between runs, plus **New address** to replace it. REST, OSC and MIDI control with a drop-down for each pad's action; changes save immediately.
+- Planning Center import.
+
+**Assistant and voice**
+- An optional AI Assistant that proposes changes you accept one by one, with house notes for your church.
+- Listen for Scripture suggests the verse being read; it never shows one by itself.
+
+**Interface**
+- English and Kiswahili throughout (the Swahili text needs native review), three layouts, light and dark themes, keyboard operation, and a single-column layout for narrow windows.
+
+**Security**
+- OBS, Planning Center, Assistant and speech keys are stored in the macOS Keychain.
+
+**Known limits**
+- macOS only (Intel build). The app is unsigned and does not update itself.
+- Not yet tested with real MIDI hardware, a live OBS, real Planning Center accounts or VoiceOver.

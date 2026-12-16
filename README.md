@@ -18,9 +18,17 @@ A church presentation tool written in Rust (Tauri 2, Svelte 5). Scripture, songs
 - **AI Assistant** (optional): a chat in the library that proposes changes, such as building a service from a request or tidying lyrics. You accept or reject each one. It uses a cloud model with a key you supply.
 - Secrets (OBS password, Planning Center secret, Assistant and voice keys) are stored in the macOS Keychain.
 
+## Documentation
+
+- [User guide](docs/user-guide.md): every screen, step by step
+- [Reference](docs/reference.md): keys, links, files, troubleshooting
+- [Getting updates](docs/updating.md) and the [Releases page](https://github.com/SajmustafaKe/showcore/releases); what changed is in the [changelog](CHANGELOG.md)
+
 ## Install
 
-There are no prebuilt releases yet; build it from source. It is developed and tested on macOS (Intel, macOS 26). Other systems are untested.
+Easiest: download the `.dmg` from the [latest release](https://github.com/SajmustafaKe/showcore/releases/latest), drag showcore to Applications, and see [Getting updates](docs/updating.md) for the first-launch steps. To build from source instead:
+
+It is developed and tested on macOS (Intel, macOS 26). Other systems are untested.
 
 You need [Rust](https://rustup.rs) (1.98 or newer), [Node.js](https://nodejs.org) (a recent version; 26 was used) and the Xcode command line tools.
 
