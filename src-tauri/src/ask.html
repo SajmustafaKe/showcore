@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>showcore</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 1rem; max-width: 32rem; margin-inline: auto; }
+  h1 { font-size: 1.3rem; margin: 0 0 1rem; }
+  h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+  textarea, button { font: inherit; width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #888; padding: .7rem; }
+  textarea { min-height: 6rem; resize: vertical; }
+  button { margin-top: .5rem; min-height: 44px; cursor: pointer; background: #2563eb; color: #fff; border-color: #2563eb; }
+  button.opt { background: transparent; color: inherit; border-color: #888; text-align: left; margin-top: .4rem; }
+  button.opt.mine { border-color: #2563eb; border-width: 2px; }
+  button:disabled { opacity: .5; cursor: default; }
+  #msg { min-height: 1.4em; margin-top: .5rem; }
+</style>
+</head>
+<body>
+<h1 id="h"></h1>
+<textarea id="q" maxlength="300"></textarea>
+<button id="send"></button>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="pollbox" hidden><h2 id="pq"></h2><div id="opts"></div></div>
+<script>
+const sw = (navigator.language || "").toLowerCase().startsWith("sw");
+const T = sw
+  ? { title: "Uliza swali", ph: "Andika swali lako", send: "Tuma", thanks: "Asante, swali limepokelewa.", many: "Umeshatuma maswali mengi; subiri yajibiwe.", fail: "Haikutumwa. Jaribu tena.", voted: "Kura yako imepokelewa.", no: "Kura haikukubaliwa (labda umeshapiga)." }
+  : { title: "Ask a question", ph: "Type your question", send: "Send", thanks: "Thank you, your question was received.", many: "You have sent several questions already; please wait for them to be answered.", fail: "Not sent. Please try again.", voted: "Your vote was counted.", no: "Vote not counted (you may have voted already)." };
+const a = new URLSearchParams(location.search).get("a") || "";
+let cid = localStorage.getItem("cid");
+if (!cid) { cid = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("cid", cid); }
+const $ = (id) => document.getElementById(id);
+$("h").textContent = T.title; $("q").placeholder = T.ph; $("q").setAttribute("aria-label", T.ph); $("send").textContent = T.send;
+const say = (m) => ($("msg").textContent = m);
+const url = (p, extra = "") => `${p}?a=${encodeURIComponent(a)}&cid=${cid}${extra}`;
+$("send").onclick = async () => {
+  const text = $("q").value.trim();
+  if (!text) return;
+  $("send").disabled = true;
+  try {
+    const r = await (await fetch(url("/api/ask"), { method: "POST", body: text })).text();
+    if (r === "ok") { $("q").value = ""; say(T.thanks); } else say(r === "too many" ? T.many : T.fail);
+  } catch { say(T.fail); }
+  $("send").disabled = false;
+};
+let shown = "", mine = null;
+async function poll() {
+  try {
+    const { poll } = await (await fetch(url("/api/poll"), { cache: "no-store" })).json();
+    const key = poll ? JSON.stringify(poll) : "";
+    if (key !== shown) {
+      shown = key; mine = null;
+      $("pollbox").hidden = !poll;
+      if (poll) {
+        $("pq").textContent = poll.question;
+        $("opts").replaceChildren(...poll.options.map((text, i) => {
+          const b = document.createElement("button");
+          b.className = "opt"; b.textContent = text;
+          b.onclick = async () => {
+            const r = await (await fetch(url("/api/vote", `&o=${i}`), { method: "POST" })).text();
+            say(r === "ok" ? T.voted : T.no);
+            if (r === "ok") { mine = i; [...$("opts").children].forEach((c, j) => c.classList.toggle("mine", j === i)); }
+          };
+          return b;
+        }));
+      }
+    }
+  } catch {}
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+[package]
+name = "showcore-scripture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+showcore-model.workspace = true

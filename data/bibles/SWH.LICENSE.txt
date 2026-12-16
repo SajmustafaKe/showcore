@@ -1,0 +1,3 @@
+SWH.xml: Biblia Takatifu, Swahili Unlocked Literal Bible (2019), (c) Door43 World Missions Community,
+licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Source: https://ebible.org/swhulb
+Converted from USFM to showcore's XML layout; text unchanged.

@@ -1,0 +1,13 @@
+[package]
+name = "showcore-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+roxmltree = "0.21.3"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+showcore-model.workspace = true
+showcore-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true

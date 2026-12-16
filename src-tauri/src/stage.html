@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>showcore stage</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #9aa0aa; font-family: system-ui, sans-serif; }
+  main { display: grid; grid-template-rows: auto auto 3fr 1.3fr; gap: .5rem; height: 100vh; height: 100dvh; padding: .5rem; box-sizing: border-box; }
+  header { display: flex; gap: 1rem; align-items: baseline; }
+  #clock { font-size: 1.6rem; color: #e8eaed; font-variant-numeric: tabular-nums; }
+  #message { flex: 1; font-size: 1.6rem; font-weight: 600; color: #111; background: #fbbf24; padding: 0 .6rem; border-radius: 4px; }
+  #notes { font-size: 1.3rem; color: #e8eaed; background: #1d2a3a; padding: .3rem .6rem; border-radius: 4px; white-space: pre-wrap; }
+  section { display: flex; flex-direction: column; min-height: 0; }
+  h2 { margin: 0 0 .25rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; }
+  .box { flex: 1; min-height: 0; border: 1px solid #2a2e35; overflow: hidden; container-type: size; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 3cqw; color: #fff; font-family: Georgia, serif; }
+  .box p { margin: 0 0 .4em; line-height: 1.25; font-size: 7cqw; }
+  .box h3 { margin: 0; font-weight: 400; opacity: .7; font-size: 4cqw; }
+  .box sup { font-size: .5em; opacity: .6; margin-right: .2em; }
+  #next { opacity: .85; }
+</style>
+</head>
+<body>
+<main>
+  <header><span id="clock"></span><span id="message" hidden></span></header>
+  <div id="notes" hidden></div>
+  <section><h2>Now</h2><div class="box" id="now"></div></section>
+  <section><h2>Next</h2><div class="box" id="next"></div></section>
+</main>
+<script>
+// A browser twin of the stage monitor window: same data, drawn as plain text.
+const token = new URLSearchParams(location.search).get("t") || "";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+function paint(box, f) {
+  if (!f) { box.textContent = ""; return; }
+  const lines = f.lines.map((l) => `<p>${l.number !== null ? `<sup>${l.number}</sup>` : ""}${esc(l.text)}</p>`).join("");
+  const label = f.media ? esc(f.title || f.media.kind) : f.countdown_to !== null || f.timer ? "" : esc(f.title || "");
+  box.innerHTML = lines + (label ? `<h3>${label}</h3>` : "");
+}
+let last = "";
+async function refresh() {
+  try {
+    const text = await (await fetch("/api/stage?t=" + encodeURIComponent(token), { cache: "no-store" })).text();
+    if (text !== last) {
+      last = text;
+      const s = JSON.parse(text);
+      paint($("now"), s.current);
+      paint($("next"), s.next);
+      if (!s.next) $("next").textContent = "End of service";
+      $("message").hidden = !s.message; $("message").textContent = s.message || "";
+      $("notes").hidden = !s.notes; $("notes").textContent = s.notes || "";
+    }
+  } catch {}
+  setTimeout(refresh, 500);
+}
+setInterval(() => ($("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })), 1000);
+refresh();
+</script>
+</body>
+</html>

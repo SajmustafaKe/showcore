@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>showcore output</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  .box { container-type: size; width: 100%; height: 100%; }
+  main { position: relative; height: 100%; overflow: hidden; box-sizing: border-box; padding: 4cqw; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  main.lt { justify-content: flex-end; padding-bottom: 3cqw; }
+  main.lt .content { background: rgba(0,0,0,.45); border-radius: .3em; padding: .3em .6em; box-sizing: border-box; }
+  .content { position: relative; width: 100%; }
+  .sb { position: absolute; overflow: hidden; white-space: pre-wrap; line-height: 1.2; overflow-wrap: anywhere; }
+  #ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .alert { position: absolute; left: 0; right: 0; bottom: 0; padding: .4em 4cqw; font: 600 4.5cqw system-ui, sans-serif; background: #fbbf24; color: #111; }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; background-size: cover; background-position: center; object-fit: cover; z-index: -1; }
+  main { isolation: isolate; }
+  p { margin: 0 0 .6em; line-height: 1.25; }
+  p.second { margin-top: .5em; opacity: .9; }
+  p span:not(.v) { display: block; }
+  sup { font-size: .5em; opacity: .6; margin-right: .2em; }
+  h1 { font-size: 1em; margin: 0; }
+  .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border: 0; background: #000; }
+  body.screen { background: #000; cursor: none; }
+  .poll { width: 100%; font-size: .55em; text-align: left; }
+  .poll .row { display: grid; grid-template-columns: 1fr auto; gap: 0 .6em; margin: .3em 0; }
+  .poll .bar { grid-column: 1 / -1; height: .35em; background: rgba(255,255,255,.2); }
+  .poll .bar i { display: block; height: 100%; background: currentColor; }
+  h2 { font-size: .6em; margin: 0; font-weight: 400; opacity: .7; }
+</style>
+</head>
+<body>
+<div class="box"><main id="main"><div class="content" id="content"></div><svg id="ink" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg><div class="alert" id="alert" hidden></div></main></div>
+<script>
+// Plain-JS twin of ui/src/lib/FrameView.svelte for OBS / vMix browser sources. Theme images and videos come from /api/media, which serves only the live theme's background.
+const token = new URLSearchParams(location.search).get("t") || "";
+const main = document.getElementById("main"), content = document.getElementById("content"), alertBox = document.getElementById("alert");
+let frame = null;
+// /screen is this page as a plain output for any browser or device: opaque, click for full screen.
+const asScreen = location.pathname === "/screen";
+if (asScreen) { document.body.classList.add("screen"); document.addEventListener("click", () => document.documentElement.requestFullscreen?.()); }
+const mediaUrl = (src) => "/api/media?t=" + encodeURIComponent(token) + "&v=" + encodeURIComponent(src);
+let mediaKey = "", mediaEl = null, screenTimer = 0;
+// The live item's picture, video, YouTube or web page, or a shared screen. Sound is played by the operator window, not here.
+function paintItem() {
+  const m = frame.media;
+  const key = m ? m.kind + m.src + m.seq : "";
+  if (key !== mediaKey) {
+    mediaKey = key;
+    clearInterval(screenTimer);
+    mediaEl?.remove(); mediaEl = null;
+    if (m && m.kind !== "audio") {
+      const embed = m.kind === "youtube" ? m.src + "?autoplay=1&rel=0&mute=1" : m.src;
+      if (m.kind === "image") mediaEl = Object.assign(document.createElement("img"), { src: mediaUrl(m.src) });
+      else if (m.kind === "video") mediaEl = Object.assign(document.createElement("video"), { src: mediaUrl(m.src), muted: true, autoplay: true, playsInline: true });
+      else if (m.kind === "screen") {
+        mediaEl = document.createElement("img");
+        const tick = () => { const n = new Image(); n.onload = () => (mediaEl.src = n.src); n.src = "/api/screen?t=" + encodeURIComponent(token) + "&n=" + Date.now(); };
+        tick(); screenTimer = setInterval(tick, 250);
+      } else if (/^https?:\/\//.test(embed)) mediaEl = Object.assign(document.createElement("iframe"), { src: embed, allow: "autoplay; fullscreen" });
+      if (mediaEl) { mediaEl.className = "media"; main.prepend(mediaEl); }
+    }
+  }
+  if (mediaEl && m && m.kind === "video") {
+    if (m.paused) mediaEl.pause(); else mediaEl.play().catch(() => {});
+  }
+}
+function timerText() {
+  const t = frame.timer;
+  const el = t.paused_ms !== null ? t.paused_ms : Math.max(0, Date.now() - t.started_at_ms);
+  const secs = t.up ? Math.floor(el / 1000) : Math.max(0, Math.ceil((t.total_ms - el) / 1000));
+  const h = Math.floor(secs / 3600), m = Math.floor(secs / 60) % 60, s = secs % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s).padStart(2, "0");
+}
+function pollHtml(p) {
+  const total = p.options.reduce((a, o) => a + o[1], 0);
+  return `<h1>${esc(p.question)}</h1><div class="poll">` + p.options.map(([text, n]) => `<div class="row"><span>${esc(text)}</span><span>${n}</span><div class="bar"><i style="width:${total ? (100 * n) / total : 0}%"></i></div></div>`).join("") + "</div>";
+}
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const para = (lines, cls) => `<p${cls ? ` class="${cls}"` : ""}>${lines.map((l) => `<span${l.number !== null ? ' class="v"' : ""}>${l.number !== null ? `<sup>${l.number}</sup>` : ""}${esc(l.text)}</span> `).join("")}</p>`;
+let shownMedia = "";
+// The image goes on <main>; a video is a muted looping <video> behind the text. Both sit under a dimming layer.
+function paintMedia(bg) {
+  const key = frame.transparent || bg.kind === "color" ? "" : bg.kind + bg.value + frame.theme.dim;
+  if (key === shownMedia) return;
+  shownMedia = key;
+  main.style.backgroundImage = "";
+  main.querySelectorAll(".bg").forEach((n) => n.remove());
+  if (!key) return;
+  const src = "/api/media?t=" + encodeURIComponent(token) + "&v=" + encodeURIComponent(bg.value);
+  const layer = document.createElement(bg.kind === "video" ? "video" : "div");
+  layer.className = "bg";
+  if (bg.kind === "video") Object.assign(layer, { src, muted: true, loop: true, autoplay: true, playsInline: true });
+  else layer.style.backgroundImage = `url("${src}")`;
+  const dim = document.createElement("div");
+  dim.className = "bg dim";
+  dim.style.background = `rgba(0,0,0,${frame.theme.dim / 100})`;
+  main.prepend(layer, dim);
+}
+function clock() {
+  const left = Math.max(0, Math.ceil((frame.countdown_to - Date.now()) / 1000));
+  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+function draw() {
+  if (!frame) return;
+  const bg = frame.theme.background;
+  main.style.color = frame.theme.text_color;
+  main.style.fontFamily = frame.theme.font;
+  main.style.background = frame.transparent && !asScreen ? "transparent" : frame.fill || (bg.kind === "color" ? bg.value : "#000");
+  paintMedia(bg);
+  paintItem();
+  main.classList.toggle("lt", frame.lower_third);
+  let html = "";
+  if (frame.poll) html = pollHtml(frame.poll);
+  else if (frame.timer) html = `<h1>${timerText()}</h1>`;
+  else if (frame.boxes.length) html = "";
+  else if (frame.media) html = "";
+  else if (frame.countdown_to !== null) html = `<h1>${clock()}</h1>`;
+  else if (frame.lines.length) {
+    html = para(frame.lines) + (frame.title ? `<h2>${esc(frame.title)}</h2>` : "");
+    if (frame.second) html += para(frame.second.lines, "second") + `<h2>${esc(frame.second.title)}</h2>`;
+  } else if (frame.title) html = `<h1>${esc(frame.title)}</h1>`;
+  content.innerHTML = html;
+  main.querySelectorAll(".sb").forEach((n) => n.remove());
+  for (const b of frame.boxes) {
+    const d = document.createElement("div");
+    d.className = "sb";
+    d.textContent = b.text;
+    // Colours were validated as #rrggbb by the host; numbers are per-mille of the screen.
+    d.style.cssText = `left:${b.x / 10}%;top:${b.y / 10}%;width:${b.w / 10}%;height:${b.h / 10}%;font-size:${b.size / 10}cqh;text-align:${["left", "right"].includes(b.align) ? b.align : "center"};font-weight:${b.bold ? 700 : 400};font-style:${b.italic ? "italic" : "normal"}` + (/^#[0-9a-f]{6}$/i.test(b.color || "") ? `;color:${b.color}` : "");
+    main.insertBefore(d, document.getElementById("ink"));
+  }
+  document.getElementById("ink").innerHTML = frame.ink.map((s) => `<polyline points="${s.points.join(" ")}" stroke="${esc(s.color).replace(/"/g, "")}" stroke-width="${+s.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+  alertBox.hidden = !frame.alert;
+  alertBox.textContent = frame.alert || "";
+  fit();
+}
+// Largest font size at which the text fits, by bisection on the real layout (as FrameView does).
+function fit() {
+  const s = getComputedStyle(main);
+  const w = main.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+  const h = main.clientHeight * (frame.lower_third ? 0.34 : 1) - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom);
+  if (w <= 0 || h <= 0) return;
+  const fits = (px) => ((content.style.fontSize = px + "px"), content.offsetHeight <= h && content.scrollWidth <= content.clientWidth);
+  let lo = w * 0.02, hi = w * (frame.lower_third ? 0.05 : 0.09);
+  if (fits(hi)) return;
+  for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  content.style.fontSize = lo + "px";
+}
+let last = "";
+async function poll() {
+  try {
+    const text = await (await fetch("/api/frame?t=" + encodeURIComponent(token), { cache: "no-store" })).text();
+    if (text !== last) { last = text; frame = JSON.parse(text); draw(); }
+  } catch (e) { /* app closed or remote stopped: keep the last frame */ }
+  setTimeout(poll, 300);
+}
+setInterval(() => { if (frame && (frame.countdown_to !== null || (frame.timer && frame.timer.paused_ms === null))) draw(); }, 500);
+addEventListener("resize", () => frame && fit());
+poll();
+</script>
+</body>
+</html>
