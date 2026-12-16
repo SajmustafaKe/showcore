@@ -64,6 +64,9 @@ export const audienceAct = (action: string, args: { id?: number; question?: stri
 export const audienceLink = () => invoke<{ url: string; qr: string | null } | null>("audience_link");
 export const startRemote = () => invoke<string>("start_remote");
 export const remoteNewAddress = () => invoke<string>("remote_new_address");
+export type Update = { current: string; latest: string; newer: boolean };
+export const checkUpdate = () => invoke<Update>("check_update");
+export const openReleasePage = () => invoke<void>("open_release_page");
 export const stopRemote = () => invoke<void>("stop_remote");
 export const remoteQr = () => invoke<string | null>("remote_qr");
 export const remoteUrl = () => invoke<string | null>("remote_url");

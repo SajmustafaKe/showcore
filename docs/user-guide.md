@@ -204,9 +204,11 @@ In the right column, **Listen for Scripture** listens to the speaker and **sugge
 - The **local engine** runs on your computer after a one-time **Download speech model (142 MB)**. Nothing leaves the computer.
 - A **cloud engine** (Deepgram) is more accurate with accents but sends the audio to that service. Its key is kept in the Keychain.
 
-## 15. Your data and privacy
+## 15. Updates, your data and privacy
+
+- **Updates.** When showcore starts it asks GitHub which release is newest. If there is a newer one, **Update available: 0.x.y** appears in the bottom bar; click it to open the download page. Settings > **Updates** has **Check for updates** and a switch to stop the check at start-up. Nothing is downloaded or installed for you: see [Updating](updating.md). If the computer is offline the check just does nothing.
 
 - Songs, services, themes and settings are in `~/Library/Application Support/dev.showcore.app`. Updating the app keeps them. To back up, copy that folder.
 - Passwords and keys (OBS, Planning Center, Assistant, speech) are stored in the macOS Keychain, not in the settings files. The first time you open a newer version, macOS may ask to allow access: choose **Always Allow**.
-- The phone remote and the audience page work on your own network only. showcore does not send usage data anywhere.
+- The phone remote and the audience page work on your own network only. showcore does not send usage data anywhere. The update check is a plain request to GitHub, which sees the computer's address like any web visit.
 - The Assistant and the cloud speech engine are the only parts that send text or audio outside your network, and only when you turn them on.

@@ -6,10 +6,11 @@ const read = <T extends string>(key: string, ok: readonly T[], fallback: T): T =
   return ok.includes(v as T) ? (v as T) : fallback;
 };
 
-export const prefs = $state<{ layout: Layout; theme: Theme; cue: boolean }>({
+export const prefs = $state<{ layout: Layout; theme: Theme; cue: boolean; updateCheck: boolean }>({
   layout: read("layout", ["a", "b", "c"], "a"),
   theme: read("theme", ["dark", "light", "system"], "dark"),
   cue: read("cue", ["on", "off"], "on") === "on",
+  updateCheck: read("updateCheck", ["on", "off"], "on") === "on",
 });
 
 const media = matchMedia("(prefers-color-scheme: dark)");
@@ -35,6 +36,11 @@ export function setTheme(theme: Theme) {
 export function setCue(cue: boolean) {
   prefs.cue = cue;
   localStorage.setItem("cue", cue ? "on" : "off");
+}
+
+export function setUpdateCheck(on: boolean) {
+  prefs.updateCheck = on;
+  localStorage.setItem("updateCheck", on ? "on" : "off");
 }
 
 apply();

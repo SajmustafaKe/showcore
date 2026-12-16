@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { completeReference, voiceConfig, voiceSetConfig, type VoiceSettings, importBibles, openStage, remoteQr, remoteUrl, onVoice, setAlert, setInk, voiceDownload, voiceStart, voiceStatus, voiceStop, setStageMessage, startTimer, pauseTimer, startRemote, stopRemote, remoteNewAddress, outputAspect, searchVerses, listTranslations, setTranslation, listThemes, onEngineEvent, onFrame, parseReference, send, setItemVersesPerSlide, setVersesPerSlide, snapshot, syncOutputs, updateSong } from "../lib/api";
+  import { completeReference, voiceConfig, voiceSetConfig, type VoiceSettings, importBibles, openStage, remoteQr, remoteUrl, onVoice, setAlert, setInk, voiceDownload, voiceStart, voiceStatus, voiceStop, setStageMessage, startTimer, pauseTimer, startRemote, stopRemote, remoteNewAddress, checkUpdate, openReleasePage, type Update, outputAspect, searchVerses, listTranslations, setTranslation, listThemes, onEngineEvent, onFrame, parseReference, send, setItemVersesPerSlide, setVersesPerSlide, snapshot, syncOutputs, updateSong } from "../lib/api";
   import FrameView from "../lib/FrameView.svelte";
   import ServicePanel from "./ServicePanel.svelte";
   import ThemePanel from "./ThemePanel.svelte";
@@ -16,6 +16,7 @@
   import AssistantSettings from "./AssistantSettings.svelte";
   import AssistantPanel from "./AssistantPanel.svelte";
   import ObsSettings from "./ObsSettings.svelte";
+  import UpdateSettings from "./UpdateSettings.svelte";
   import ObsScenes from "./ObsScenes.svelte";
   import LookStrip from "./LookStrip.svelte";
   import TextOptions from "./TextOptions.svelte";
@@ -52,6 +53,8 @@
   let timerMinutes = $state(5);
   let timerUp = $state(false);
   let remote = $state<string | null>(null);
+  // A newer release than this one, found at start-up or from Settings.
+  let update = $state<Update | null>(null);
   let qr = $state<string | null>(null);
   $effect(() => {
     if (remote) remoteQr().then((s) => (qr = s), () => (qr = null));
@@ -293,6 +296,8 @@
     run(async () => (translations = await listTranslations()));
     refreshAspect();
     remoteUrl().then((u) => (remote = u), () => {});
+    // A failed check at start-up (offline church network) is silent; the Settings button reports errors.
+    if (prefs.updateCheck) checkUpdate().then((u) => { if (u.newer) update = u; }, () => {});
     voiceStatus().then((s) => (voice = s), () => {});
     voiceConfig().then((c) => (voiceCfg = c), () => {});
     const offVoice = onVoice(
@@ -381,6 +386,8 @@
         <button disabled={downloading !== null} onclick={fetchModel}>{downloading === null ? t("Download speech model (142 MB)") : `${downloading}%`}</button>
       {/if}
     </div>
+    <h3>{t("Updates")}</h3>
+    <UpdateSettings {update} found={(u) => (update = u)} />
     <h3>{t("Phone remote")}</h3>
     <div class="card">
       <button
@@ -784,6 +791,7 @@
       <span class="upnext"><b>{t("Next up")}:</b> {snap.next_up}</span>
     {/if}
     <span class="grow"></span>
+    {#if update}<button class="mini" onclick={() => openReleasePage()} title={t("Open the download page")}>{t("Update available")}: {update.latest}</button>{/if}
     <span class="muted hint">{t("Space/→ next · ← prev · C blank · Enter cues, Space takes")}</span>
   </div>
 </footer>

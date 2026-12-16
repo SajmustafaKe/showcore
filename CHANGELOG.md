@@ -2,6 +2,10 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## Unreleased
+
+- Check for updates: showcore asks GitHub for the newest release when it starts (this can be turned off in Settings > Updates) and shows **Update available** in the bottom bar. Settings > Updates has a **Check for updates** button and a download link.
+
 ## 0.1.1
 
 - Release builds for Windows (installer) and Apple Silicon Macs, as well as Intel Macs.

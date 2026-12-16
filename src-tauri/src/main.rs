@@ -15,6 +15,7 @@ mod recorder;
 mod remote;
 mod screen;
 mod secrets;
+mod updates;
 mod voice;
 
 use audience::{Audience, Shown};
@@ -1207,6 +1208,19 @@ async fn find_lyrics(query: String) -> Result<Vec<lyrics::LyricsHit>, String> {
         .map_err(|e| e.to_string())?
 }
 
+/// Whether a newer release than this one is out.
+#[tauri::command]
+async fn check_update() -> Result<updates::Update, String> {
+    tauri::async_runtime::spawn_blocking(updates::check)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn open_release_page() -> Result<(), String> {
+    updates::open_release_page()
+}
+
 /// The rest of a half-typed book name, for the reference box's ghost text.
 #[tauri::command]
 fn complete_reference(text: String) -> Option<String> {
@@ -2196,6 +2210,8 @@ fn main() {
             search_verses,
             complete_reference,
             find_lyrics,
+            check_update,
+            open_release_page,
             obs_config,
             obs_set_config,
             obs_scenes,
