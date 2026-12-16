@@ -34,5 +34,5 @@ All notable changes to showcore. Newest first. Versions are published on the [Re
 - OBS, Planning Center, Assistant and speech keys are stored in the macOS Keychain.
 
 **Known limits**
-- macOS only (Intel build). The app is unsigned and does not update itself.
+- Tested only on an Intel Mac. The app is unsigned and does not update itself.
 - Not yet tested with real MIDI hardware, a live OBS, real Planning Center accounts or VoiceOver.

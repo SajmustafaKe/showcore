@@ -26,9 +26,9 @@ A church presentation tool written in Rust (Tauri 2, Svelte 5). Scripture, songs
 
 ## Install
 
-Easiest: download the `.dmg` from the [latest release](https://github.com/SajmustafaKe/showcore/releases/latest), drag showcore to Applications, and see [Getting updates](docs/updating.md) for the first-launch steps. To build from source instead:
+Easiest: download the Mac `.dmg` (Apple Silicon or Intel) or the Windows installer (new, untested) from the [latest release](https://github.com/SajmustafaKe/showcore/releases/latest), drag showcore to Applications, and see [Getting updates](docs/updating.md) for the first-launch steps. To build from source instead:
 
-It is developed and tested on macOS (Intel, macOS 26). Other systems are untested.
+It is developed and tested on macOS (Intel, macOS 26). Apple Silicon builds and Windows installers are made by the release workflow but not yet tested by hand.
 
 You need [Rust](https://rustup.rs) (1.98 or newer), [Node.js](https://nodejs.org) (a recent version; 26 was used) and the Xcode command line tools.
 
