@@ -2,6 +2,11 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## 0.1.1
+
+- Release builds for Windows (installer) and Apple Silicon Macs, as well as Intel Macs.
+- On Windows, passwords and keys are stored in Windows Credential Manager. Windows is new and untested; please report problems.
+
 ## 0.1.0 (first public release)
 
 **Run a service**

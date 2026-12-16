@@ -1,8 +1,8 @@
-//! Keeps passwords and API keys in the macOS Keychain instead of the settings files in the data folder.
+//! Keeps passwords and API keys in the macOS Keychain (Windows Credential Manager on Windows) instead of the settings files in the data folder.
 //! A settings file holds everything else; its secret field is read (so an older file still works) but
 //! never written. The first load after an update moves a secret still in a file into the Keychain.
-// shortcut: Windows and Linux have no Keychain backend wired in, so there the secret is kept in memory for the
-// session and asked for again next time; add keyring's windows-native / secret-service features to fix.
+// shortcut: Linux has no secret store wired in, so there a secret is kept in memory for the session and asked
+// for again next time; add keyring's linux-native / sync-secret-service feature to fix.
 
 use serde::{Serialize, de::DeserializeOwned};
 use std::{collections::HashMap, path::PathBuf, sync::Mutex};
@@ -13,7 +13,7 @@ const SERVICE: &str = "dev.showcore.app";
 /// only appear at start-up, not in the middle of a service.
 static CACHE: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
 
-#[cfg(all(not(test), target_os = "macos"))]
+#[cfg(all(not(test), any(target_os = "macos", windows)))]
 fn stored(name: &str) -> Result<String, String> {
     match keyring::Entry::new(SERVICE, name)
         .map_err(|e| e.to_string())?
@@ -23,7 +23,7 @@ fn stored(name: &str) -> Result<String, String> {
         other => other.map_err(|e| e.to_string()),
     }
 }
-#[cfg(all(not(test), target_os = "macos"))]
+#[cfg(all(not(test), any(target_os = "macos", windows)))]
 fn store(name: &str, value: &str) -> Result<(), String> {
     let entry = keyring::Entry::new(SERVICE, name).map_err(|e| e.to_string())?;
     match value {
@@ -35,11 +35,11 @@ fn store(name: &str, value: &str) -> Result<(), String> {
     }
 }
 // Tests and other systems: no Keychain, so the cache is the only store.
-#[cfg(any(test, not(target_os = "macos")))]
+#[cfg(any(test, not(any(target_os = "macos", windows))))]
 fn stored(_: &str) -> Result<String, String> {
     Ok(String::new())
 }
-#[cfg(any(test, not(target_os = "macos")))]
+#[cfg(any(test, not(any(target_os = "macos", windows))))]
 fn store(_: &str, _: &str) -> Result<(), String> {
     Ok(())
 }
