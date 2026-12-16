@@ -380,7 +380,7 @@ mod tests {
         };
         assert_eq!(
             serde_json::to_string(&frame).unwrap(),
-            r##"{"title":"John 3:16 (KJV)","lines":[{"number":16,"text":"For God so loved"}],"theme":{"name":"Default","font":"Georgia, serif","text_color":"#ffffff","background":{"kind":"color","value":"#000000"},"dim":0},"countdown_to":null,"alert":null,"lower_third":false,"transparent":false,"second":null,"ink":[],"media":null,"boxes":[],"fill":null,"timer":null,"poll":null}"##
+            r##"{"title":"John 3:16 (KJV)","lines":[{"number":16,"text":"For God so loved"}],"theme":{"name":"Default","font":"Georgia, serif","text_color":"#ffffff","background":{"kind":"color","value":"#000000"},"dim":0,"text_size":100},"countdown_to":null,"alert":null,"lower_third":false,"transparent":false,"second":null,"ink":[],"media":null,"boxes":[],"fill":null,"timer":null,"poll":null}"##
         );
     }
 

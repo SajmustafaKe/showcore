@@ -24,6 +24,7 @@
   let bgImage = $state("");
   let bgVideo = $state("");
   let dim = $state(40);
+  let textSize = $state(100);
   let armed = $state(false);
   let error = $state("");
 
@@ -36,6 +37,7 @@
       value: bgKind === "color" ? bgColor : bgKind === "image" ? bgImage : bgVideo,
     },
     dim,
+    text_size: textSize,
   });
   const swatchBackground = $derived(
     bgKind === "color" || bgKind === "video"
@@ -71,6 +73,7 @@
     else if (theme.background.kind === "image") bgImage = theme.background.value;
     else bgVideo = theme.background.value;
     dim = theme.dim;
+    textSize = theme.text_size ?? 100;
   }
 
   function edit(entry: ThemeEntry) {
@@ -80,7 +83,7 @@
 
   function reset() {
     editingId = null;
-    fill({ name: "", font: FONTS[0], text_color: "#ffffff", background: { kind: "color", value: "#000000" }, dim: 40 });
+    fill({ name: "", font: FONTS[0], text_color: "#ffffff", background: { kind: "color", value: "#000000" }, dim: 40, text_size: 100 });
     bgImage = "";
     bgVideo = "";
   }
@@ -161,9 +164,10 @@
       <input type="radio" value="video" bind:group={bgKind} /> {t("Video")}
       <input type="file" accept=".mp4,.m4v,.mov,.webm" onchange={pickVideo} />
     </label>
+    <label>{t("Text size")} {textSize}% <input type="range" min="40" max="100" step="5" bind:value={textSize} /></label>
     <label>{t("Dim image/video")} {dim}% <input type="range" min="0" max="100" bind:value={dim} /></label>
   </div>
-  <div class="swatch" style:background={swatchBackground} style:color={textColor} style:font-family={font}>
+  <div class="swatch" style:background={swatchBackground} style:color={textColor} style:font-family={font} style:font-size="{1.2 * textSize / 100}rem">
     {#if bgKind === "video" && bgVideo}
       <video src={mediaUrl(bgVideo)} muted loop autoplay playsinline></video>
       <div class="dim" style:background="rgba(0,0,0,{dim / 100})"></div>

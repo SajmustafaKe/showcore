@@ -25,6 +25,7 @@
       text_color: "#ffffff",
       background: { kind: "color", value: "#000000" },
       dim: 0,
+      text_size: 100,
     },
   });
 

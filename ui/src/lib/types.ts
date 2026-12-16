@@ -49,7 +49,7 @@ export type Command =
 
 export type FrameLine = { number: number | null; text: string };
 export type Background = { kind: "color" | "image" | "video"; value: string };
-export type Theme = { name: string; font: string; text_color: string; background: Background; dim: number };
+export type Theme = { name: string; font: string; text_color: string; background: Background; dim: number; text_size: number };
 export type FrameBlock = { title: string; lines: FrameLine[] };
 export type Stroke = { color: string; width: number; points: [number, number][] };
 

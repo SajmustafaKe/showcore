@@ -152,6 +152,7 @@ const SW: Record<string, string> = {
   "Default Bible": "Biblia chaguomsingi",
   "Default verses": "Mistari chaguomsingi",
   "Dim image/video": "Punguza mwangaza wa picha/video",
+  "Text size": "Ukubwa wa maandishi",
   "Draw on the output": "Chora kwenye skrini",
   "Edit song": "Hariri wimbo",
   "Edit theme": "Hariri mandhari",

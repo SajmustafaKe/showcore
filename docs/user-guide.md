@@ -115,7 +115,7 @@ For announcements, a welcome slide, an offering slide, or a sermon outline.
 
 ## 8. Themes and the look of the screen
 
-The **Themes** tab holds named looks: font, text colour, background (a colour, an image, or a video) and how much to dim a picture so text stays readable.
+The **Themes** tab holds named looks: font, text size (a slider; 100% is the largest size that fits), text colour, background (a colour, an image, or a video) and how much to dim a picture so text stays readable.
 
 - **New theme** opens the form; **Use** makes a theme the active one; **Edit** and **Delete** change or remove it.
 - **Annotate** (right column) lets you draw on the preview; the strokes appear on every output until you clear them.

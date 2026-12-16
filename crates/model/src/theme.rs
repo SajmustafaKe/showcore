@@ -24,6 +24,13 @@ pub struct Theme {
     pub background: Background,
     /// 0-100: how much black is laid over an image or video background so text stays readable.
     pub dim: u8,
+    /// 40-100: percent of the largest size that fits the screen. 100 fills the screen.
+    #[serde(default = "full_size")]
+    pub text_size: u8,
+}
+
+fn full_size() -> u8 {
+    100
 }
 
 impl Default for Theme {
@@ -34,6 +41,7 @@ impl Default for Theme {
             text_color: "#ffffff".into(),
             background: Background::Color("#000000".into()),
             dim: 0,
+            text_size: 100,
         }
     }
 }
@@ -62,6 +70,9 @@ impl Theme {
         if !is_hex_color(&self.text_color) {
             return Err("text colour must look like #rrggbb".into());
         }
+        if !(40..=100).contains(&self.text_size) {
+            return Err("text size must be between 40 and 100".into());
+        }
         match &self.background {
             Background::Color(c) if !is_hex_color(c) => {
                 return Err("background colour must look like #rrggbb".into());
@@ -86,12 +97,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_theme_saved_before_text_size_existed_loads_at_full_size() {
+        let old = r##"{"name":"Old","font":"Georgia, serif","text_color":"#ffffff","background":{"kind":"color","value":"#000000"},"dim":0}"##;
+        assert_eq!(serde_json::from_str::<Theme>(old).unwrap().text_size, 100);
+    }
+
+    #[test]
     fn default_is_valid_and_json_shape_is_stable() {
         let t = Theme::default();
         assert_eq!(t.validate(), Ok(()));
         assert_eq!(
             serde_json::to_string(&t).unwrap(),
-            r##"{"name":"Default","font":"Georgia, serif","text_color":"#ffffff","background":{"kind":"color","value":"#000000"},"dim":0}"##
+            r##"{"name":"Default","font":"Georgia, serif","text_color":"#ffffff","background":{"kind":"color","value":"#000000"},"dim":0,"text_size":100}"##
         );
         let image = Background::Image("/m/a.png".into());
         assert_eq!(
@@ -122,6 +139,8 @@ mod tests {
         bad(|t| t.background = Background::Image(String::new()));
         bad(|t| t.background = Background::Video(String::new()));
         bad(|t| t.dim = 101);
+        bad(|t| t.text_size = 39);
+        bad(|t| t.text_size = 101);
 
         let ok = Theme {
             font: "Trebuchet MS, Arial-Black, sans-serif".into(),

@@ -362,7 +362,7 @@
     title={slideEditor.title}
     slides={slideEditor.slides}
     showId={slideEditor.showId}
-    theme={snap?.frame.theme ?? ({ name: "", font: "Georgia, serif", text_color: "#ffffff", background: { kind: "color", value: "#000000" }, dim: 0 })}
+    theme={snap?.frame.theme ?? ({ name: "", font: "Georgia, serif", text_color: "#ffffff", background: { kind: "color", value: "#000000" }, dim: 0, text_size: 100 })}
     {aspect}
     applyLabel={slideEditor.index === null ? t("Add to service") : t("Apply")}
     apply={applySlides}

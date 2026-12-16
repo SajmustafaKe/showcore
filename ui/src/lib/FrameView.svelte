@@ -84,13 +84,14 @@
     };
     let lo = w * 0.02;
     let hi = w * (frame.lower_third ? 0.05 : 0.09);
-    if (fits(hi)) return;
+    const scale = frame.theme.text_size / 100;
+    if (fits(hi)) return void (content.style.fontSize = `${hi * scale}px`);
     for (let i = 0; i < 14; i++) {
       const mid = (lo + hi) / 2;
       if (fits(mid)) lo = mid;
       else hi = mid;
     }
-    content.style.fontSize = `${lo}px`;
+    content.style.fontSize = `${lo * scale}px`;
   }
 
   // Runs after the DOM shows the new frame (and again when its font changes with it).

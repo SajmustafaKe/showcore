@@ -143,9 +143,9 @@ function fit() {
   if (w <= 0 || h <= 0) return;
   const fits = (px) => ((content.style.fontSize = px + "px"), content.offsetHeight <= h && content.scrollWidth <= content.clientWidth);
   let lo = w * 0.02, hi = w * (frame.lower_third ? 0.05 : 0.09);
-  if (fits(hi)) return;
-  for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-  content.style.fontSize = lo + "px";
+  if (!fits(hi)) for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+  else lo = hi;
+  content.style.fontSize = lo * (frame.theme.text_size || 100) / 100 + "px";
 }
 let last = "";
 async function poll() {

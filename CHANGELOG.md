@@ -4,6 +4,7 @@ All notable changes to showcore. Newest first. Versions are published on the [Re
 
 ## Unreleased
 
+- Themes have a **Text size** slider (40% to 100% of the largest size that fits the screen). It applies to songs, Bible passages and anything else shown with that theme.
 - Layout now follows FreeShow and TheOpenPresenter: the service running order is the left column, the slides of the chosen item and the library tabs (Bible, Songs, ...) share the wide middle column, and the output stays on the right.
 - Drag the lines between columns to resize them; the sizes are remembered. Double-click a line to reset it, or focus it and use the arrow keys.
 
