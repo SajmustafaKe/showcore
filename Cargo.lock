@@ -3495,7 +3495,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
 name = "showcore-app"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64 0.23.1",
  "cpal",
@@ -3524,7 +3524,7 @@ dependencies = [
 
 [[package]]
 name = "showcore-engine"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "showcore-model",
  "showcore-protocol",
@@ -3532,7 +3532,7 @@ dependencies = [
 
 [[package]]
 name = "showcore-model"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -3540,7 +3540,7 @@ dependencies = [
 
 [[package]]
 name = "showcore-protocol"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -3549,14 +3549,14 @@ dependencies = [
 
 [[package]]
 name = "showcore-scripture"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "showcore-model",
 ]
 
 [[package]]
 name = "showcore-store"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "roxmltree",
  "rusqlite",
