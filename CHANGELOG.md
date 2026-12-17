@@ -2,8 +2,9 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
-## Unreleased
+## 0.1.4
 
+- The window opens maximised instead of small.
 - Songs: a **Text size** slider for each song, a **Split slide here** button, and per-word text colours (select words, choose a colour, **Colour selection**).
 
 ## 0.1.3
