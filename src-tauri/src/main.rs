@@ -90,7 +90,11 @@ impl AppState {
         match shown {
             Shown::Question(text) => {
                 frame.title = Some("Question".into());
-                frame.lines = vec![FrameLine { number: None, text }];
+                frame.lines = vec![FrameLine {
+                    number: None,
+                    text,
+                    runs: vec![],
+                }];
             }
             _ => {
                 frame.poll = self.audience.poll_view();
@@ -1312,12 +1316,14 @@ fn update_song(
     title: String,
     lyrics: String,
     translation: String,
+    text_size: u8,
 ) -> Result<SongSummary, String> {
     {
         let library = state.library.lock().unwrap();
         library
             .update_song(id, &title, &lyrics)
             .and_then(|()| library.set_song_translation(id, &translation))
+            .and_then(|()| library.set_song_text_size(id, text_size))
             .map_err(|e| e.to_string())?;
     }
     let title = title.trim().to_string();
@@ -1768,6 +1774,7 @@ fn add_song(
     title: String,
     lyrics: String,
     translation: String,
+    text_size: u8,
 ) -> Result<SongSummary, String> {
     let library = state.library.lock().unwrap();
     let id = library
@@ -1775,6 +1782,7 @@ fn add_song(
         .map_err(|e| e.to_string())?;
     library
         .set_song_translation(id, &translation)
+        .and_then(|()| library.set_song_text_size(id, text_size))
         .map_err(|e| e.to_string())?;
     Ok(SongSummary {
         id,

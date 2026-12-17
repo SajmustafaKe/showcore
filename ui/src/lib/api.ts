@@ -77,11 +77,11 @@ export const importSongs = () => invoke<{ added: number; duplicates: number; fai
 /** Width / height of the open output window; null when none is open. */
 export const outputAspect = () => invoke<number | null>("output_aspect");
 
-export const addSong = (title: string, lyrics: string, translation: string) =>
-  invoke<SongSummary>("add_song", { title, lyrics, translation });
+export const addSong = (title: string, lyrics: string, translation: string, textSize: number) =>
+  invoke<SongSummary>("add_song", { title, lyrics, translation, textSize });
 export const getSong = (id: number) => invoke<Song | null>("get_song", { id });
-export const updateSong = (id: number, title: string, lyrics: string, translation: string) =>
-  invoke<SongSummary>("update_song", { id, title, lyrics, translation });
+export const updateSong = (id: number, title: string, lyrics: string, translation: string, textSize: number) =>
+  invoke<SongSummary>("update_song", { id, title, lyrics, translation, textSize });
 export const deleteSong = (id: number) => invoke<void>("delete_song", { id });
 export const listServices = () => invoke<ServiceList>("list_services");
 export const newService = (name: string, copy: boolean) => invoke<void>("new_service", { name, copy });

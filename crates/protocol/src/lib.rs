@@ -82,7 +82,18 @@ pub struct LiveState {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct FrameLine {
     pub number: Option<u16>,
+    /// The whole line as plain text, whatever its colours.
     pub text: String,
+    /// The same text cut into coloured runs; empty when the line is all in the theme's colour.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub runs: Vec<Run>,
+}
+
+/// A stretch of a line in its own `#rrggbb` colour (`None`: the theme's).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Run {
+    pub text: String,
+    pub color: Option<String>,
 }
 
 /// One pen stroke drawn over the output. Points are per-mille of the screen (0..=1000 across and
@@ -364,6 +375,7 @@ mod tests {
             lines: vec![FrameLine {
                 number: Some(16),
                 text: "For God so loved".into(),
+                runs: vec![],
             }],
             theme: Theme::default(),
             countdown_to: None,

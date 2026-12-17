@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { mediaUrl, screenFrame } from "./api";
-  import type { Frame } from "./types";
+  import type { Frame, FrameLine } from "./types";
 
   // Draws a frame (text, theme, background) to fill its parent, whatever size that is: the output
   // windows and the operator's preview both use it, so the preview shows what the audience sees.
@@ -113,6 +113,8 @@
   });
 </script>
 
+{#snippet words(line: FrameLine)}{#if line.runs?.length}{#each line.runs as r}<span style:color={r.color}>{r.text}</span>{/each}{:else}{line.text}{/if}{/snippet}
+
 <div class="box">
   <main
     bind:this={main}
@@ -162,7 +164,7 @@
         <p>
           {#each frame.lines as line}
             <span class:verse={line.number !== null}>
-              {#if line.number !== null}<sup>{line.number}</sup>{/if}{line.text}
+              {#if line.number !== null}<sup>{line.number}</sup>{/if}{@render words(line)}
             </span>{" "}
           {/each}
         </p>
@@ -171,7 +173,7 @@
           <p class="second">
             {#each frame.second.lines as line}
               <span class:verse={line.number !== null}>
-                {#if line.number !== null}<sup>{line.number}</sup>{/if}{line.text}
+                {#if line.number !== null}<sup>{line.number}</sup>{/if}{@render words(line)}
               </span>{" "}
             {/each}
           </p>

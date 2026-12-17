@@ -33,6 +33,47 @@ pub struct Song {
     /// each slide. Slides are paired by position, so a section that is shorter or longer simply goes unpaired.
     #[serde(default)]
     pub translation: String,
+    /// 40-100: this song's text size as a percent of the largest that fits (on top of the theme's).
+    #[serde(default = "full_size")]
+    pub text_size: u8,
+}
+
+fn full_size() -> u8 {
+    100
+}
+
+/// Colour marks in lyrics: `{#ff0000}red words{/}`. Returns (text, colour) runs; a mark that is not a
+/// valid `{#rrggbb}` or `{/}` stays as ordinary text.
+pub fn runs(line: &str) -> Vec<(String, Option<String>)> {
+    fn push(out: &mut Vec<(String, Option<String>)>, text: &str, colour: &Option<String>) {
+        if !text.is_empty() {
+            out.push((text.to_string(), colour.clone()));
+        }
+    }
+    let mut out = Vec::new();
+    let (mut rest, mut colour) = (line, None);
+    while let Some(at) = rest.find('{') {
+        push(&mut out, &rest[..at], &colour);
+        let tail = &rest[at..];
+        if let Some(after) = tail.strip_prefix("{/}") {
+            (colour, rest) = (None, after);
+        } else if let Some(c) = tail
+            .get(1..8)
+            .filter(|c| crate::theme::is_hex_color(c) && tail.get(8..9) == Some("}"))
+        {
+            (colour, rest) = (Some(c.to_ascii_lowercase()), &tail[9..]);
+        } else {
+            push(&mut out, "{", &colour);
+            rest = &tail[1..];
+        }
+    }
+    push(&mut out, rest, &colour);
+    out
+}
+
+/// `line` without colour marks.
+pub fn plain(line: &str) -> String {
+    runs(line).into_iter().map(|(t, _)| t).collect()
 }
 
 /// One screenful of lyrics.
@@ -230,6 +271,18 @@ mod tests {
 
     fn entry(label: &str, lines: &[&str]) -> (String, Vec<String>) {
         (label.into(), lines.iter().map(|l| l.to_string()).collect())
+    }
+
+    #[test]
+    fn colour_marks_become_runs_and_bad_marks_stay_text() {
+        let red = |t: &str| (t.to_string(), Some("#ff0000".to_string()));
+        let none = |t: &str| (t.to_string(), None);
+        assert_eq!(
+            runs("a {#FF0000}b c{/} d"),
+            [none("a "), red("b c"), none(" d")]
+        );
+        assert_eq!(runs("{#ff0000}to the end"), [red("to the end")]);
+        assert_eq!(plain("{#ff0000}x{/}{y} {#zzzzzz}"), "x{y} {#zzzzzz}");
     }
 
     #[test]

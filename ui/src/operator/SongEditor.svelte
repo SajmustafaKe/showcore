@@ -12,6 +12,8 @@
   let artist = $state("");
   let lyrics = $state("");
   let translation = $state("");
+  let size = $state(100);
+  let colour = $state("#ffd700");
   let hits = $state<LyricsHit[] | null>(null);
   let error = $state("");
   let busy = $state(false);
@@ -24,7 +26,7 @@
       if (id !== null) {
         const song = await getSong(id);
         if (!song) return void (error = t("That song no longer exists."));
-        [title, lyrics, translation] = [song.title, song.lyrics, song.translation];
+        [title, lyrics, translation, size] = [song.title, song.lyrics, song.translation, song.text_size];
       }
       dialog.focus();
     })().catch((e) => (error = String(e)));
@@ -48,11 +50,36 @@
     hits = null;
   }
   const save = () => attempt(async () => {
-    if (id === null) await addSong(title, lyrics, translation);
-    else await updateSong(id, title, lyrics, translation);
+    if (id === null) await addSong(title, lyrics, translation, size);
+    else await updateSong(id, title, lyrics, translation, size);
     saved();
     close();
   });
+
+  /** Replaces the selected lyrics with `change(selection)`, or says to select some first. */
+  function onSelection(change: (picked: string) => string) {
+    const a = area?.selectionStart ?? 0;
+    const b = area?.selectionEnd ?? 0;
+    if (a === b) return void (error = t("Select some words first."));
+    error = "";
+    lyrics = lyrics.slice(0, a) + change(lyrics.slice(a, b)) + lyrics.slice(b);
+    queueMicrotask(() => area?.focus());
+  }
+  const MARKS = /\{#[0-9a-fA-F]{6}\}|\{\/\}/g;
+  // shortcut: colouring the middle of an already coloured stretch ends that colour at the selection.
+  const paint = (c: string | null) =>
+    onSelection((picked) =>
+      picked.split("\n").map((l) => (l.trim() ? (c ? `{${c}}${l.replace(MARKS, "")}{/}` : l.replace(MARKS, "")) : l)).join("\n"));
+  /** A blank line at the cursor: the words after it start a new slide. */
+  function splitHere() {
+    const at = area?.selectionStart ?? lyrics.length;
+    const before = lyrics.slice(0, at).trimEnd();
+    lyrics = `${before}\n\n${lyrics.slice(at).trimStart()}`;
+    queueMicrotask(() => {
+      area?.focus();
+      area?.setSelectionRange(before.length + 2, before.length + 2);
+    });
+  }
 
   const SECTIONS = ["Verse", "Pre-Chorus", "Chorus", "Bridge"] as const;
   /** Puts a `[Section]` header at the cursor, numbering verses; a lone [Chorus] later repeats it. */
@@ -102,6 +129,12 @@
     <div class="chips" role="group" aria-label={t("Add a section header")}>
       {#each SECTIONS as s}<button onclick={() => insert(s)}>+ {t(s)}</button>{/each}
     </div>
+    <div class="chips" role="group" aria-label={t("Slides and colours")}>
+      <button onclick={splitHere}>{t("Split slide here")}</button>
+      <input type="color" aria-label={t("Text colour")} bind:value={colour} />
+      <button onclick={() => paint(colour)}>{t("Colour selection")}</button>
+      <button onclick={() => paint(null)}>{t("Clear colour")}</button>
+    </div>
     <textarea
       rows="12"
       bind:this={area}
@@ -110,6 +143,8 @@
       bind:value={lyrics}
     ></textarea>
     <textarea rows="4" aria-label={t("Translation (optional, same sections)")} placeholder={t("Translation (optional, same sections)")} bind:value={translation}></textarea>
+
+    <label class="size">{t("Text size")} {size}% <input type="range" min="40" max="100" step="5" bind:value={size} /></label>
 
     {#if error}<p class="error" role="alert">{error}</p>{/if}
     <footer>
@@ -132,6 +167,7 @@
   .grow { flex: 1; min-width: 8rem; overflow-wrap: anywhere; }
   .chips { display: flex; gap: 0.3rem; flex-wrap: wrap; }
   .chips button { padding: 0.3rem 0.6rem; font-size: 0.85rem; }
+  .size { display: flex; align-items: center; gap: 0.6rem; }
   .hits { display: flex; flex-direction: column; gap: 0.3rem; max-height: 11rem; overflow-y: auto; padding: 0.5rem; background: var(--surface-card); border-radius: 8px; }
   .hit { display: flex; gap: 0.5rem; align-items: center; }
   input, textarea { padding: 0.5rem; font-size: 1rem; box-sizing: border-box; }

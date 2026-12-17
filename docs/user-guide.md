@@ -87,6 +87,9 @@ Open the **Songs** tab.
 - **Search** by title or by any words in the lyrics.
 - **Click a song** to add it to the service and cue it. The small buttons on a row add it without cueing, edit it, or delete it. Delete asks twice ("Really delete?").
 - **New song** (+) opens the editor. Give a title and an optional artist, then type the lyrics. A line in square brackets starts a section: `[Verse 1]`, `[Chorus]`. A blank line starts a new slide. A lone `[Chorus]` repeats that section where you put it. The **Add a section header** helper inserts the headers for you.
+- **Split slide here.** Put the cursor where a slide should break and press **Split slide here**. It adds the blank line for you.
+- **Word colours.** Select some words in the lyrics, pick a colour, and press **Colour selection**. The words get a mark like `{#ff0000}Hallelujah{/}`, which shows in the colour on every screen. **Clear colour** removes it from the selection. Colour first, then split slides; a colour does not carry from one line to the next.
+- **Text size for one song.** The **Text size** slider at the bottom of the editor (40% to 100%) sizes this song only, on top of its theme's text size.
 - **Translation.** The editor has a second box, *Translation (optional, same sections)*. Use the same headers; the translation shows beneath each line group on screen. Settings > Text > *Hide song translation* turns it off for the audience.
 - **Find lyrics online.** The editor can look up lyrics by title from lrclib.net. Check your church's licence before projecting anything you find; showcore does not do that for you.
 - **Import songs…** reads `.txt` files (SongSelect or plain; plain files use the file name as the title), SongSelect `.usr` and OpenLyrics `.xml`.

@@ -15,7 +15,7 @@ use showcore_model::{
     validate_slides,
 };
 use showcore_protocol::{
-    Backdrop, Frame, FrameBlock, FrameLine, FrameMedia, LiveState, Look, OnScreen,
+    Backdrop, Frame, FrameBlock, FrameLine, FrameMedia, LiveState, Look, OnScreen, Run,
 };
 use std::{fmt, path::Path};
 
@@ -181,6 +181,7 @@ const MIGRATIONS: &[&str] = &[
         SELECT text, translation_id, book, chapter, verse FROM verse;
 ",
     "ALTER TABLE song ADD COLUMN translation TEXT NOT NULL DEFAULT '';",
+    "ALTER TABLE song ADD COLUMN text_size INTEGER NOT NULL DEFAULT 100;",
     // Slide shows made in the editor, reusable across services.
     "
     CREATE TABLE show (
@@ -359,6 +360,23 @@ impl Library {
             params![id, title, lyrics],
         )?;
         if changed == 0 {
+            return Err(Error::Invalid(format!("no song with id {id}")));
+        }
+        Ok(())
+    }
+
+    /// Sets a song's own text size (40-100, percent of the largest that fits).
+    pub fn set_song_text_size(&self, id: i64, size: u8) -> Result<()> {
+        if !(40..=100).contains(&size) {
+            return Err(Error::Invalid(
+                "text size must be between 40 and 100".into(),
+            ));
+        }
+        if self.conn.execute(
+            "UPDATE song SET text_size = ?2 WHERE id = ?1",
+            params![id, size],
+        )? == 0
+        {
             return Err(Error::Invalid(format!("no song with id {id}")));
         }
         Ok(())
@@ -730,14 +748,15 @@ impl Library {
     }
 
     pub fn song(&self, id: i64) -> Result<Option<Song>> {
-        let mut stmt = self
-            .conn
-            .prepare_cached("SELECT title, lyrics, translation FROM song WHERE id = ?1")?;
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT title, lyrics, translation, text_size FROM song WHERE id = ?1",
+        )?;
         let mut rows = stmt.query_map([id], |r| {
             Ok(Song {
                 title: r.get(0)?,
                 lyrics: r.get(1)?,
                 translation: r.get(2)?,
+                text_size: r.get(3)?,
             })
         })?;
         Ok(rows.next().transpose()?)
@@ -927,6 +946,12 @@ impl Library {
             None => self.active_theme()?, // no override, or its theme was deleted
         };
         let frame = &mut resolved.frame;
+        if let Some(ServiceItem::Song { id, .. }) = live_item(service, live)
+            && let Some(song) = self.song(id)?
+        {
+            frame.theme.text_size =
+                (u16::from(frame.theme.text_size) * u16::from(song.text_size) / 100) as u8;
+        }
         frame.lower_third = look.lower_third;
         match look.backdrop {
             Backdrop::Theme => {}
@@ -1006,6 +1031,7 @@ impl Library {
                                 .map(|text| FrameLine {
                                     number: None,
                                     text: text.to_string(),
+                                    runs: vec![],
                                 })
                                 .collect()
                         }),
@@ -1095,10 +1121,19 @@ impl Library {
                     .enumerate()
                     .map(|(i, slide)| SlideSummary {
                         label: slide.label,
-                        text: slide.lines.join(" / "),
-                        second: translated
-                            .get(i)
-                            .map_or_else(String::new, |t| t.lines.join(" / ")),
+                        text: slide
+                            .lines
+                            .iter()
+                            .map(|l| showcore_model::song::plain(l))
+                            .collect::<Vec<_>>()
+                            .join(" / "),
+                        second: translated.get(i).map_or_else(String::new, |t| {
+                            t.lines
+                                .iter()
+                                .map(|l| showcore_model::song::plain(l))
+                                .collect::<Vec<_>>()
+                                .join(" / ")
+                        }),
                     })
                     .collect()
             }
@@ -1145,6 +1180,7 @@ impl Library {
                     .map(|v| FrameLine {
                         number: Some(v.number),
                         text: v.text,
+                        runs: vec![],
                     })
                     .collect();
                 (!lines.is_empty()).then(|| FrameBlock {
@@ -1162,6 +1198,7 @@ impl Library {
                 .map(|v| FrameLine {
                     number: Some(v.number),
                     text: v.text.clone(),
+                    runs: vec![],
                 })
                 .collect(),
             ..Frame::default()
@@ -1199,13 +1236,25 @@ impl Library {
         let lines = |texts: &[String]| -> Vec<FrameLine> {
             texts
                 .iter()
-                .map(|text| FrameLine {
-                    number: None,
-                    text: if look.upper_songs {
-                        text.to_uppercase()
-                    } else {
-                        text.clone()
-                    },
+                .map(|text| {
+                    let mut runs = showcore_model::song::runs(text);
+                    if look.upper_songs {
+                        for (t, _) in &mut runs {
+                            *t = t.to_uppercase();
+                        }
+                    }
+                    let coloured = runs.iter().any(|(_, c)| c.is_some());
+                    FrameLine {
+                        number: None,
+                        text: runs.iter().map(|(t, _)| t.as_str()).collect(),
+                        runs: if coloured {
+                            runs.into_iter()
+                                .map(|(text, color)| Run { text, color })
+                                .collect()
+                        } else {
+                            vec![]
+                        },
+                    }
                 })
                 .collect()
         };
@@ -1560,6 +1609,31 @@ mod tests {
                 ServiceItem::song(id, "Amazing Grace"),
             ],
         }
+    }
+
+    #[test]
+    fn a_songs_own_size_and_word_colours_reach_the_frame() {
+        let lib = library();
+        let id = lib
+            .add_song("Colours", "[Verse 1]\nplain {#ff0000}red{/} end\nsecond")
+            .unwrap();
+        let service = Service {
+            name: "s".into(),
+            items: vec![ServiceItem::song(id, "Colours")],
+        };
+        let on = live(OnScreen::Item { index: 0 }, 0);
+        assert_eq!(lib.song(id).unwrap().unwrap().text_size, 100);
+        lib.set_song_text_size(id, 70).unwrap();
+        assert!(lib.set_song_text_size(id, 39).is_err());
+        let frame = lib.resolve("TST", &service, &on).unwrap().frame;
+        assert_eq!(frame.theme.text_size, 70);
+        assert_eq!(frame.lines[0].text, "plain red end");
+        let red = |t: &str| Run {
+            text: t.into(),
+            color: Some("#ff0000".into()),
+        };
+        assert_eq!(frame.lines[0].runs[1], red("red"));
+        assert!(frame.lines[1].runs.is_empty());
     }
 
     #[test]

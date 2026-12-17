@@ -77,7 +77,8 @@ function pollHtml(p) {
   return `<h1>${esc(p.question)}</h1><div class="poll">` + p.options.map(([text, n]) => `<div class="row"><span>${esc(text)}</span><span>${n}</span><div class="bar"><i style="width:${total ? (100 * n) / total : 0}%"></i></div></div>`).join("") + "</div>";
 }
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const para = (lines, cls) => `<p${cls ? ` class="${cls}"` : ""}>${lines.map((l) => `<span${l.number !== null ? ' class="v"' : ""}>${l.number !== null ? `<sup>${l.number}</sup>` : ""}${esc(l.text)}</span> `).join("")}</p>`;
+const words = (l) => l.runs ? l.runs.map((r) => (r.color && /^#[0-9a-f]{6}$/i.test(r.color) ? `<span style="color:${r.color}">${esc(r.text)}</span>` : esc(r.text))).join("") : esc(l.text);
+const para = (lines, cls) => `<p${cls ? ` class="${cls}"` : ""}>${lines.map((l) => `<span${l.number !== null ? ' class="v"' : ""}>${l.number !== null ? `<sup>${l.number}</sup>` : ""}${words(l)}</span> `).join("")}</p>`;
 let shownMedia = "";
 // The image goes on <main>; a video is a muted looping <video> behind the text. Both sit under a dimming layer.
 function paintMedia(bg) {

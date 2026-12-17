@@ -2,6 +2,10 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## Unreleased
+
+- Songs: a **Text size** slider for each song, a **Split slide here** button, and per-word text colours (select words, choose a colour, **Colour selection**).
+
 ## 0.1.3
 
 - Themes have a **Text size** slider (40% to 100% of the largest size that fits the screen). It applies to songs, Bible passages and anything else shown with that theme.

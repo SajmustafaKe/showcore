@@ -47,7 +47,8 @@ export type Command =
   | { type: "show_countdown"; ends_at_ms: number }
   | ({ type: "show_timer" } & Timer);
 
-export type FrameLine = { number: number | null; text: string };
+export type Run = { text: string; color: string | null };
+export type FrameLine = { number: number | null; text: string; runs?: Run[] };
 export type Background = { kind: "color" | "image" | "video"; value: string };
 export type Theme = { name: string; font: string; text_color: string; background: Background; dim: number; text_size: number };
 export type FrameBlock = { title: string; lines: FrameLine[] };
@@ -108,7 +109,7 @@ export type SongHit = { id: number; title: string; snippet: string };
 
 export type SongSummary = { id: number; title: string };
 
-export type Song = { title: string; lyrics: string; translation: string };
+export type Song = { title: string; lyrics: string; translation: string; text_size: number };
 
 /** One cell of the slide strip: a verse number or song section name, and its text. */
 export type SlideSummary = { label: string; text: string; second: string };
