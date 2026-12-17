@@ -43,7 +43,7 @@ npx tauri build
 
 The app is at `target/release/bundle/macos/showcore.app`. Copy it to `/Applications`. The build is unsigned, so macOS may block the first launch: run `xattr -dr com.apple.quarantine /Applications/showcore.app`, or right-click the app and choose Open. macOS may also ask for Keychain access, so choose Always Allow.
 
-To work on it, run `npx tauri dev`. Checks: `cargo fmt`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`, and `npm run check` in `ui/`.
+To work on it, run `npx tauri dev`. Checks: `cargo fmt`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`, `npm run check` in `ui/`, and `npm run e2e` in `ui/` (browser tests of the real UI against a stubbed backend; first run needs `npx playwright install chromium`).
 
 ## First run
 
