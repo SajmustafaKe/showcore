@@ -181,7 +181,6 @@ const MIGRATIONS: &[&str] = &[
         SELECT text, translation_id, book, chapter, verse FROM verse;
 ",
     "ALTER TABLE song ADD COLUMN translation TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE song ADD COLUMN text_size INTEGER NOT NULL DEFAULT 100;",
     // Slide shows made in the editor, reusable across services.
     "
     CREATE TABLE show (
@@ -190,6 +189,7 @@ const MIGRATIONS: &[&str] = &[
         json  TEXT NOT NULL
     );
 ",
+    "ALTER TABLE song ADD COLUMN text_size INTEGER NOT NULL DEFAULT 100;",
 ];
 
 /// The theme every library has; it can be edited but not deleted.
@@ -1466,6 +1466,19 @@ mod tests {
                 end_chapter: None,
             }),
         }
+    }
+
+    #[test]
+    fn a_0_1_3_library_upgrades() {
+        // Migrations are append-only. 0.1.3 shipped 8 of them (everything but text_size), so a
+        // library it made is at version 8 and must only run what came after.
+        let conn = Connection::open_in_memory().unwrap();
+        for sql in MIGRATIONS.iter().filter(|m| !m.contains("text_size")) {
+            conn.execute_batch(sql).unwrap();
+        }
+        conn.pragma_update(None, "user_version", 8u32).unwrap();
+        let lib = Library::init(conn).unwrap();
+        lib.conn.prepare("SELECT text_size FROM song").unwrap();
     }
 
     #[test]

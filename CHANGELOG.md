@@ -2,6 +2,10 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## 0.1.5
+
+- Fixed: 0.1.4 would not start on a library made by an earlier version ("table show already exists"). If you installed 0.1.4 and it crashes at start-up, install 0.1.5; your songs and services are untouched.
+
 ## 0.1.4
 
 - The window opens maximised instead of small.
