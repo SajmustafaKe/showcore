@@ -2,7 +2,7 @@
 
 All notable changes to ShowCore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
-## Unreleased
+## 0.1.7
 
 - **Help** inside the app: the user guide, the reference and the update notes, searchable, from the **?** button in the top bar, F1 or the ? key. The guide is in English only for now.
 
