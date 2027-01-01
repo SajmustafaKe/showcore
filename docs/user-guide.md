@@ -20,7 +20,7 @@ The operator window has three columns and a bar along the bottom.
 | **Middle: slides and library** | At the top, the slides of the item you chose (click one to jump to it). Below, the library tabs: **Bible**, **Songs**, **Services**, **Themes**, **Media**, **Assistant**. Everything you can add to a service. |
 | **Right: the output** | A small preview of what the audience sees, the on-air indicator, and quick controls: Annotate, Full or Lower third, Alert, Listen for Scripture, Stage message, Timer, OBS. |
 | **Bottom bar** | **Blank screen**, **Prev**, **Next** (or **Take**), what comes next, and the keyboard hints. |
-| **Top bar** | The service name, **Undo**, the Bible version, **Open / refresh outputs**, **Stage monitor**, the Assistant, **Settings**. |
+| **Top bar** | The service name, **Undo**, the Bible version, **Open / refresh outputs**, **Stage monitor**, the Assistant, **Help** (or press F1), **Settings**. |
 
 Three colours always mean the same thing:
 

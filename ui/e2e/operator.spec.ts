@@ -77,3 +77,16 @@ test("dragging a column divider resizes it and the width survives a reload", asy
   await page.getByRole("separator", { name: "Resize the service column" }).dblclick();
   expect(await page.evaluate(() => localStorage.getItem("colSvc"))).toBe("0");
 });
+
+test("Help opens on F1, searches the guide and follows a link", async ({ page }) => {
+  await page.keyboard.press("F1");
+  const help = page.getByRole("dialog", { name: "Help" });
+  await expect(help.getByRole("heading", { name: "Start here" })).toBeVisible();
+  await help.getByRole("searchbox").fill("blank");
+  await expect(help.getByRole("button", { name: "Keyboard" })).toBeVisible();
+  await expect(help.getByRole("button", { name: "Getting updates" })).toHaveCount(0);
+  await help.getByRole("searchbox").fill("zzzznothing");
+  await expect(help.getByText("Nothing matches.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
+});

@@ -8,6 +8,7 @@
 | Left arrow | Previous slide |
 | C | Blank the screen |
 | Esc | Cancel the cue, or close a dialog |
+| F1, ? | Open Help (the user guide, inside the app) |
 | Cmd/Ctrl+K | Go to the Bible search box |
 | Cmd/Ctrl+Z | Undo the last service change (in the slide editor: undo the last delete) |
 | Tab, Enter (in Bible search) | Accept the suggested reference, then cue or show it |

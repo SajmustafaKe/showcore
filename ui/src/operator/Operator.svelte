@@ -7,6 +7,7 @@
   import Icon from "../lib/Icon.svelte";
   import { i18n, t } from "../lib/i18n.svelte";
   import { prefs, setColumn, setCue } from "../lib/prefs.svelte";
+  import Help from "./Help.svelte";
   import Settings from "./Settings.svelte";
   import MediaPanel from "./MediaPanel.svelte";
   import SongPanel from "./SongPanel.svelte";
@@ -23,6 +24,7 @@
   import type { Command, DeckSlide, ParsedReference, PassageRef, Snapshot, Stroke, ThemeEntry, Translations, VerseHit } from "../lib/types";
 
   let settings = $state(false);
+  let help = $state(false);
   const fail = (e: unknown) => (error = String(e));
   let tab = $state<"bible" | "songs" | "services" | "themes" | "media" | "assistant">("bible");
   let snap = $state<Snapshot | null>(null) ;
@@ -249,8 +251,13 @@
       focusSearch();
       return;
     }
+    if (e.key === "F1") {
+      e.preventDefault();
+      help = true;
+      return;
+    }
     const tag = (e.target as HTMLElement).tagName;
-    if (settings || ["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+    if (settings || help || ["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
     if ((e.metaKey || e.ctrlKey) && e.key === "z") {
       e.preventDefault();
       command({ type: "undo" });
@@ -259,6 +266,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; // Cmd+C must not blank the screen
     if (e.key === " " && tag === "BUTTON") return; // Space presses the focused button
     const keys: Record<string, () => void> = {
+      "?": () => (help = true),
       " ": advance,
       ArrowRight: advance,
       ArrowLeft: () => command({ type: "prev" }),
@@ -373,6 +381,9 @@
     }}
   />
 {/if}
+{#if help}
+  <Help close={() => (help = false)} />
+{/if}
 {#if settings}
   <Settings close={() => (settings = false)}>
     <h3>{t("Going live")}</h3>
@@ -484,6 +495,7 @@
     {@render outputButtons()}
   {/if}
   <button onclick={() => { tab = "assistant"; }} title={t("Assistant")} aria-label={t("Assistant")}><Icon name="sparkles" /></button>
+  <button onclick={() => (help = true)} title={t("Help (F1)")} aria-label={t("Help")}><Icon name="help" /></button>
   <button onclick={() => (settings = true)} title={t("Settings")} aria-label={t("Settings")}><Icon name="settings" /></button>
 </header>
 {#if prefs.layout === "b"}

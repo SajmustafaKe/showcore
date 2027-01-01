@@ -2,6 +2,10 @@
 
 All notable changes to ShowCore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## Unreleased
+
+- **Help** inside the app: the user guide, the reference and the update notes, searchable, from the **?** button in the top bar, F1 or the ? key. The guide is in English only for now.
+
 ## 0.1.6
 
 - The app is now called **ShowCore** (window titles, docs and the app in Applications). Your data, Keychain items, service files and OSC addresses (`/showcore/...`) are unchanged.
