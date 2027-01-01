@@ -282,6 +282,7 @@
   let voice = $state({ model: false, running: false, cloud: false });
   let voiceCfg = $state<VoiceSettings>({ engine: "local", has_key: false });
   let voiceKey = $state("");
+  const downloadLabel = $derived(voiceCfg.engine === "tinyasr" ? t("Download speech model (34 MB)") : t("Download speech model (142 MB)"));
   async function chooseEngine(engine: string, key?: string) {
     if (voice.running) await voiceStop();
     await voiceSetConfig(engine, key);
@@ -354,7 +355,7 @@
 {/snippet}
 
 {#snippet voiceButton()}
-  <button class:on={voice.running} disabled={downloading !== null} title={voice.running ? t("Stop listening") : voice.model || voice.cloud ? t("Start listening") : t("Download speech model (142 MB)")} onclick={voice.model || voice.cloud ? toggleVoice : fetchModel}><Icon name="mic" /><span class="lbl">{prefs.layout === "c" ? t("Listen") : voice.running ? t("Stop listening") : voice.model ? t("Start listening") : t("Download speech model (142 MB)")}</span></button>
+  <button class:on={voice.running} disabled={downloading !== null} title={voice.running ? t("Stop listening") : voice.model || voice.cloud ? t("Start listening") : downloadLabel} onclick={voice.model || voice.cloud ? toggleVoice : fetchModel}><Icon name="mic" /><span class="lbl">{prefs.layout === "c" ? t("Listen") : voice.running ? t("Stop listening") : voice.model ? t("Start listening") : downloadLabel}</span></button>
 {/snippet}
 
 {#if slideEditor}
@@ -397,6 +398,7 @@
         {t("Speech engine")}
         <select value={voiceCfg.engine} onchange={(e) => run(() => chooseEngine(e.currentTarget.value))}>
           <option value="local">{t("On this computer (whisper)")}</option>
+          <option value="tinyasr">{t("TinyASR (English only, small)")}</option>
           <option value="deepgram">{t("Deepgram (online)")}</option>
         </select>
       </label>
@@ -408,8 +410,9 @@
         <div class="muted">{t("Sends the microphone audio to Deepgram while listening. Needs internet.")}</div>
       {:else if voice.model}
         <div class="muted">{t("Speech model installed")}</div>
+        {#if voiceCfg.engine === "tinyasr"}<div class="muted">{t("Hears English only and shows each sentence after a pause. Use whisper for Swahili.")}</div>{/if}
       {:else}
-        <button disabled={downloading !== null} onclick={fetchModel}>{downloading === null ? t("Download speech model (142 MB)") : `${downloading}%`}</button>
+        <button disabled={downloading !== null} onclick={fetchModel}>{downloading === null ? downloadLabel : `${downloading}%`}</button>
       {/if}
     </div>
     <h3>{t("Updates")}</h3>

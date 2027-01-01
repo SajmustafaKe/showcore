@@ -205,6 +205,7 @@ Be aware: what you type, plus the names of your songs and service items, goes to
 In the right column, **Listen for Scripture** listens to the speaker and **suggests** the verse being read. It never puts it on screen itself: a button shows the reference and you press **Cue** (or **Show**).
 
 - The **local engine** runs on your computer after a one-time **Download speech model (142 MB)**. Nothing leaves the computer.
+- **TinyASR** (choose it under Settings, Speech engine) is a smaller local engine: a one-time 34 MB download, **English only**. It shows each sentence after the speaker pauses. Keep whisper for Swahili services.
 - A **cloud engine** (Deepgram) is more accurate with accents but sends the audio to that service. Its key is kept in the Keychain.
 
 ## 15. Updates, your data and privacy

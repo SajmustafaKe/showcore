@@ -69,4 +69,4 @@ Not yet tested on real hardware or services: MIDI devices, a live OBS, real Plan
 
 ## Licence
 
-Code: [MIT](LICENSE). The Swahili Bible (`data/bibles/SWH.xml`) is CC BY-SA 4.0 (Door43 World Missions Community); see `data/bibles/SWH.LICENSE.txt`. WEB and KJV are public domain.
+Code: [MIT](LICENSE). The Swahili Bible (`data/bibles/SWH.xml`) is CC BY-SA 4.0 (Door43 World Missions Community); see `data/bibles/SWH.LICENSE.txt`. WEB and KJV are public domain. The optional TinyASR speech engine is [Apache-2.0](https://github.com/dkaraush/tinyasr) (Telegram); its models are downloaded on request, were trained on YODAS v3 (CC BY 3.0) and use Silero VAD (MIT).

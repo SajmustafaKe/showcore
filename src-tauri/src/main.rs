@@ -912,7 +912,7 @@ struct VoiceStatus {
 /// Which speech engine Live Scripture uses. A file in the data folder; the key itself is in the Keychain (see `secrets`).
 #[derive(Serialize, serde::Deserialize, Default)]
 struct VoiceConfig {
-    /// "local" or "deepgram".
+    /// "local", "tinyasr" or "deepgram".
     #[serde(default)]
     engine: String,
     #[serde(default, skip_serializing)]
@@ -941,15 +941,18 @@ struct VoiceSettings {
     has_key: bool,
 }
 
+fn known_engine(engine: &str) -> String {
+    match engine {
+        "deepgram" | "tinyasr" => engine.into(),
+        _ => "local".into(),
+    }
+}
+
 #[tauri::command]
 fn voice_config(app: AppHandle) -> VoiceSettings {
     let c = voice_config_of(&app);
     VoiceSettings {
-        engine: if c.engine == "deepgram" {
-            c.engine
-        } else {
-            "local".into()
-        },
+        engine: known_engine(&c.engine),
         has_key: !c.key.is_empty(),
     }
 }
@@ -958,11 +961,7 @@ fn voice_config(app: AppHandle) -> VoiceSettings {
 #[tauri::command]
 fn voice_set_config(app: AppHandle, engine: String, key: Option<String>) -> Result<(), String> {
     let mut c = voice_config_of(&app);
-    c.engine = if engine == "deepgram" {
-        engine
-    } else {
-        "local".into()
-    };
+    c.engine = known_engine(&engine);
     if let Some(key) = key {
         c.key = key.trim().to_string();
     }
@@ -974,7 +973,12 @@ fn voice_status(app: AppHandle, voice: State<Voice>) -> Result<VoiceStatus, Stri
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
     let config = voice_config(app);
     Ok(VoiceStatus {
-        model: voice::model_path(&dir).exists(),
+        model: if config.engine == "tinyasr" {
+            let (asr, vad) = voice::tiny_paths(&dir);
+            asr.exists() && vad.exists()
+        } else {
+            voice::model_path(&dir).exists()
+        },
         running: voice.0.lock().unwrap().is_some(),
         cloud: config.engine == "deepgram" && config.has_key,
     })
@@ -984,13 +988,19 @@ fn voice_status(app: AppHandle, voice: State<Voice>) -> Result<VoiceStatus, Stri
 #[tauri::command]
 async fn voice_download(app: AppHandle) -> Result<(), String> {
     let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let tiny = voice_config(app.clone()).engine == "tinyasr";
     tauri::async_runtime::spawn_blocking(move || {
-        voice::download_model(&voice::model_path(&dir), |done, total| {
+        let progress = |done, total| {
             let _ = app.emit(
                 "voice-download",
                 serde_json::json!({ "done": done, "total": total }),
             );
-        })
+        };
+        if tiny {
+            voice::download_tiny(&dir, progress)
+        } else {
+            voice::download_whisper(&dir, progress)
+        }
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1011,6 +1021,12 @@ fn voice_start(app: AppHandle, voice: State<Voice>, lang: String) -> Result<(), 
             return Err("add a Deepgram API key first".into());
         }
         voice::Engine::Deepgram(config.key)
+    } else if config.engine == "tinyasr" {
+        if lang == "sw" {
+            return Err("TinyASR hears English only; choose the whisper engine for Swahili".into());
+        }
+        let (asr, vad) = voice::tiny_paths(&dir);
+        voice::Engine::Tiny { asr, vad }
     } else {
         voice::Engine::Local(voice::model_path(&dir))
     };

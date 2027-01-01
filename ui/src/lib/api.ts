@@ -19,7 +19,7 @@ export const searchSongs = (query: string) => invoke<SongHit[]>("search_songs", 
 export const stage = () => invoke<{ current: Frame; next: Frame | null; message: string; notes: string | null }>("stage");
 export const setInk = (strokes: Stroke[]) => invoke<void>("set_ink", { strokes });
 export type VoiceStatus = { model: boolean; running: boolean; cloud: boolean };
-export type VoiceSettings = { engine: "local" | "deepgram"; has_key: boolean };
+export type VoiceSettings = { engine: "local" | "tinyasr" | "deepgram"; has_key: boolean };
 export type Heard = { text: string; suggestion: ParsedReference | null };
 export const voiceConfig = () => invoke<VoiceSettings>("voice_config");
 export const voiceSetConfig = (engine: string, key?: string) => invoke<void>("voice_set_config", { engine, key });

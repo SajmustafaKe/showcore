@@ -2,6 +2,10 @@
 
 All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## Unreleased
+
+- Listen for scripture: a second local engine, **TinyASR** (English only, 34 MB download, shows each sentence after a pause). Whisper stays the default and is the one to use for Swahili.
+
 ## 0.1.5
 
 - Fixed: 0.1.4 would not start on a library made by an earlier version ("table show already exists"). If you installed 0.1.4 and it crashes at start-up, install 0.1.5; your songs and services are untouched.

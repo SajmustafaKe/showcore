@@ -1,6 +1,7 @@
 //! Live Scripture: listens on the default microphone, transcribes it and hands each piece of text to a
 //! callback. The default engine is local (whisper.cpp): nothing leaves the machine. The operator can
-//! choose Deepgram instead, which sends each non-silent 4-second piece of audio to api.deepgram.com.
+//! choose Deepgram instead, which sends each non-silent 4-second piece of audio to api.deepgram.com, or
+//! TinyASR (English only, ~34 MB, runs locally too).
 //! Nothing reaches the screen from here; the host turns the text into a *suggestion* the operator confirms.
 
 use std::{
@@ -25,15 +26,43 @@ const SILENCE: f32 = 0.004;
 // shortcut: the multilingual "base" model (~142 MB) is fast on a CPU but misses names; offer "small" (~466 MB) if accuracy disappoints.
 const MODEL_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin";
 
+// TinyASR (Telegram, Apache-2.0): the English pack also holds Spanish, Italian and Portuguese; only "en" is used.
+const TINY_ASR_URL: &str =
+    "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/en-es-it-pt.tzf.gz";
+const TINY_VAD_URL: &str =
+    "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/silero_vad.onnx.gz";
+
 pub fn model_path(data_dir: &Path) -> PathBuf {
     data_dir.join("models").join("ggml-base.bin")
 }
 
-/// Downloads the model to `path` (through a `.part` file, so a half download is never used),
-/// reporting `(bytes so far, total)`.
-pub fn download_model(path: &Path, progress: impl Fn(u64, u64)) -> Result<(), String> {
+/// The TinyASR recogniser and its voice-activity model.
+pub fn tiny_paths(data_dir: &Path) -> (PathBuf, PathBuf) {
+    let dir = data_dir.join("models");
+    (dir.join("tinyasr-en.tzf"), dir.join("silero_vad.onnx"))
+}
+
+pub fn download_whisper(data_dir: &Path, progress: impl Fn(u64, u64)) -> Result<(), String> {
+    download_model(MODEL_URL, &model_path(data_dir), false, progress)
+}
+
+/// Fetches both TinyASR files; progress restarts for each.
+pub fn download_tiny(data_dir: &Path, progress: impl Fn(u64, u64)) -> Result<(), String> {
+    let (asr, vad) = tiny_paths(data_dir);
+    download_model(TINY_VAD_URL, &vad, true, &progress)?;
+    download_model(TINY_ASR_URL, &asr, true, &progress)
+}
+
+/// Downloads `url` to `path` (through a `.part` file, so a half download is never used), unzipping a
+/// `.gz` when `gunzip`, reporting `(bytes so far, total)`.
+fn download_model(
+    url: &str,
+    path: &Path,
+    gunzip: bool,
+    progress: impl Fn(u64, u64),
+) -> Result<(), String> {
     std::fs::create_dir_all(path.parent().ok_or("bad model path")?).map_err(|e| e.to_string())?;
-    let response = ureq::get(MODEL_URL).call().map_err(|e| e.to_string())?;
+    let response = ureq::get(url).call().map_err(|e| e.to_string())?;
     let total = response.body().content_length().unwrap_or(0);
     let part = path.with_extension("part");
     let mut file = std::fs::File::create(&part).map_err(|e| e.to_string())?;
@@ -55,7 +84,18 @@ pub fn download_model(path: &Path, progress: impl Fn(u64, u64)) -> Result<(), St
         return Err(format!("download cut short ({done} of {total} bytes)"));
     }
     file.sync_all().map_err(|e| e.to_string())?;
-    std::fs::rename(&part, path).map_err(|e| e.to_string())?;
+    if gunzip {
+        let unzipped = path.with_extension("unzipped");
+        let mut out = std::fs::File::create(&unzipped).map_err(|e| e.to_string())?;
+        let input = std::fs::File::open(&part).map_err(|e| e.to_string())?;
+        std::io::copy(&mut flate2::read::GzDecoder::new(input), &mut out)
+            .map_err(|e| format!("unzipping the model: {e}"))?;
+        out.sync_all().map_err(|e| e.to_string())?;
+        std::fs::remove_file(&part).map_err(|e| e.to_string())?;
+        std::fs::rename(&unzipped, path).map_err(|e| e.to_string())?;
+    } else {
+        std::fs::rename(&part, path).map_err(|e| e.to_string())?;
+    }
     progress(done, total);
     Ok(())
 }
@@ -66,6 +106,8 @@ pub enum Engine {
     Local(PathBuf),
     /// Deepgram's hosted speech-to-text with this API key.
     Deepgram(String),
+    /// TinyASR (English only) with the recogniser and voice-activity files.
+    Tiny { asr: PathBuf, vad: PathBuf },
 }
 
 enum Recognizer {
@@ -99,7 +141,7 @@ pub fn start(
     // The audio stream is not `Send` on every platform, so it is built and dropped on this thread.
     let thread = std::thread::spawn(move || {
         let setup = open(&engine);
-        let (ctx, stream, samples) = match setup {
+        let (ctx, tiny, stream, samples) = match setup {
             Ok(s) => s,
             Err(e) => {
                 let _ = ready_tx.send(Err(e));
@@ -107,8 +149,14 @@ pub fn start(
             }
         };
         let _ = ready_tx.send(Ok(()));
+        if let Some(models) = tiny {
+            run_tiny(&models, &samples, &flag, &heard);
+            drop(stream);
+            return;
+        }
         let mut recognizer = match (&engine, &ctx) {
             (Engine::Deepgram(key), _) => Recognizer::Cloud(key.clone()),
+            (Engine::Tiny { .. }, _) => return,
             (Engine::Local(_), Some(ctx)) => match ctx.create_state() {
                 Ok(s) => Recognizer::Local(Box::new(s)),
                 Err(_) => return,
@@ -162,6 +210,48 @@ pub fn start(
         .recv()
         .map_err(|_| "voice thread died".to_string())??;
     Ok(Running { stop, thread })
+}
+
+/// TinyASR streams: it hears speech through its own voice-activity model and commits a sentence when
+/// the speaker pauses, so no silence gate or overlap is needed here.
+// shortcut: only committed sentences are sent on, so text arrives at each pause, not word by word; use `Event::Partial` if that is too late.
+fn run_tiny(
+    models: &tinyasr::Models,
+    samples: &Mutex<Vec<f32>>,
+    stop: &AtomicBool,
+    heard: &impl Fn(String),
+) {
+    let mut session = tinyasr::Session::new(models, &["en"], tinyasr::Options::default());
+    let say = |events: Vec<tinyasr::Event>| {
+        for event in events {
+            if let tinyasr::Event::Commit(words) = event {
+                let text = join_words(&words);
+                if !text.is_empty() {
+                    heard(text);
+                }
+            }
+        }
+    };
+    while !stop.load(Ordering::Relaxed) {
+        std::thread::sleep(Duration::from_millis(250));
+        let fresh = std::mem::take(&mut *samples.lock().unwrap());
+        if !fresh.is_empty() {
+            say(session.push(&fresh));
+        }
+    }
+    say(session.finish());
+}
+
+/// Words with their punctuation, a space between them unless the word is marked `join`.
+fn join_words(words: &[tinyasr::Word]) -> String {
+    let mut out = String::new();
+    for w in words {
+        if !out.is_empty() && !w.join {
+            out.push(' ');
+        }
+        out.push_str(&w.text);
+    }
+    out.trim().to_string()
 }
 
 fn transcribe_local(
@@ -249,10 +339,16 @@ fn transcribe_cloud(key: &str, lang: &str, audio: &[f32]) -> Result<String, Stri
     deepgram_transcript(&body).ok_or_else(|| "unexpected reply".to_string())
 }
 
-type Opened = (Option<WhisperContext>, cpal::Stream, Arc<Mutex<Vec<f32>>>);
+type Opened = (
+    Option<WhisperContext>,
+    Option<tinyasr::Models>,
+    cpal::Stream,
+    Arc<Mutex<Vec<f32>>>,
+);
 
 fn open(engine: &Engine) -> Result<Opened, String> {
     use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+    let mut tiny = None;
     let ctx = match engine {
         Engine::Local(model) => {
             if !model.exists() {
@@ -265,6 +361,21 @@ fn open(engine: &Engine) -> Result<Opened, String> {
             )
         }
         Engine::Deepgram(_) => None,
+        Engine::Tiny { asr, vad } => {
+            if !asr.exists() || !vad.exists() {
+                return Err("the speech model is not downloaded yet".into());
+            }
+            let read = |p: &Path| std::fs::read(p).map_err(|e| e.to_string());
+            let (asr, vad) = (read(asr)?, read(vad)?);
+            let mut models = tinyasr::Models::load(tinyasr::Files {
+                asr: &asr,
+                vad: &vad,
+            })
+            .map_err(|e| format!("loading the speech model: {e}"))?;
+            models.set_threads(2);
+            tiny = Some(models);
+            None
+        }
     };
     let device = cpal::default_host()
         .default_input_device()
@@ -295,7 +406,7 @@ fn open(engine: &Engine) -> Result<Opened, String> {
         )
         .map_err(|e| e.to_string())?;
     stream.play().map_err(|e| e.to_string())?;
-    Ok((ctx, stream, samples))
+    Ok((ctx, tiny, stream, samples))
 }
 
 fn rms(x: &[f32]) -> f32 {
@@ -366,5 +477,21 @@ mod tests {
     fn silence_is_below_the_gate_and_speech_level_is_above() {
         assert!(rms(&[0.0; 100]) < SILENCE);
         assert!(rms(&[0.1, -0.1, 0.1, -0.1]) > SILENCE);
+    }
+
+    #[test]
+    fn tiny_words_join_with_spaces_except_marked_ones() {
+        let w = |text: &str, join| tinyasr::Word {
+            text: text.into(),
+            start: 0.0,
+            end: 0.0,
+            join,
+        };
+        assert_eq!(
+            join_words(&[w("John", false), w("3,", false), w("16", false)]),
+            "John 3, 16"
+        );
+        assert_eq!(join_words(&[w("好", false), w("的", true)]), "好的");
+        assert_eq!(join_words(&[]), "");
     }
 }

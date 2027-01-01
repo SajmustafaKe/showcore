@@ -3499,6 +3499,7 @@ version = "0.1.5"
 dependencies = [
  "base64 0.23.1",
  "cpal",
+ "flate2",
  "getrandom 0.3.4",
  "keyring",
  "lopdf",
@@ -3516,6 +3517,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tiny_http",
+ "tinyasr",
  "tungstenite",
  "ureq",
  "whisper-rs",
@@ -4203,6 +4205,12 @@ dependencies = [
  "httpdate",
  "log",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "535bb570b41437c9e33f180bcd2a36182c0c6a312b115cfb6cdaa7f48ab85a22"
 
 [[package]]
 name = "tinystr"
