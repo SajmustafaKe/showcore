@@ -28,7 +28,7 @@ pub fn capture() -> Result<Vec<u8>, String> {
     let jpg = std::fs::read(&path).ok().filter(|b| !b.is_empty());
     let _ = std::fs::remove_file(&path);
     let jpg = jpg.filter(|_| status.success()).ok_or(
-        "could not capture the screen: allow showcore under System Settings > Privacy > Screen Recording",
+        "could not capture the screen: allow ShowCore under System Settings > Privacy > Screen Recording",
     )?;
     *last = Some((Instant::now(), jpg.clone()));
     Ok(jpg)

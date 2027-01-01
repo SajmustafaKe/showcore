@@ -82,7 +82,7 @@ pub struct Answer {
     pub notes: Vec<String>,
 }
 
-const SYSTEM: &str = r#"You help the operator of a church presentation program called showcore. Reply in the language the operator writes in (English or Swahili).
+const SYSTEM: &str = r#"You help the operator of a church presentation program called ShowCore. Reply in the language the operator writes in (English or Swahili).
 Answer ONLY with one JSON object: {"reply": "short text for the operator", "proposals": [ ... ]}. Each proposal is one of:
 {"kind":"add_song","title":"..."}   a song from LIBRARY SONGS, added to the end of the service
 {"kind":"add_passage","reference":"John 3:16-18"}   a Bible passage added to the service

@@ -1,9 +1,10 @@
 # Changelog
 
-All notable changes to showcore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
+All notable changes to ShowCore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
-## Unreleased
+## 0.1.6
 
+- The app is now called **ShowCore** (window titles, docs and the app in Applications). Your data, Keychain items, service files and OSC addresses (`/showcore/...`) are unchanged.
 - Listen for scripture: a second local engine, **TinyASR** (English only, 34 MB download, shows each sentence after a pause). Whisper stays the default and is the one to use for Swahili.
 
 ## 0.1.5
@@ -23,7 +24,7 @@ All notable changes to showcore. Newest first. Versions are published on the [Re
 
 ## 0.1.2
 
-- Check for updates: showcore asks GitHub for the newest release when it starts (this can be turned off in Settings > Updates) and shows **Update available** in the bottom bar. Settings > Updates has a **Check for updates** button and a download link.
+- Check for updates: ShowCore asks GitHub for the newest release when it starts (this can be turned off in Settings > Updates) and shows **Update available** in the bottom bar. Settings > Updates has a **Check for updates** button and a download link.
 
 ## 0.1.1
 

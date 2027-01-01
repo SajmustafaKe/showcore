@@ -33,7 +33,7 @@ jobs:
         run: |
           v="${GITHUB_REF_NAME#v}"
           if [ "${{ matrix.bundle }}" = app ]; then
-            hdiutil create -volname showcore -srcfolder "target/${{ matrix.target }}/release/bundle/macos/showcore.app" -ov -format UDZO "showcore-$v-${{ matrix.label }}.dmg"
+            hdiutil create -volname ShowCore -srcfolder "target/${{ matrix.target }}/release/bundle/macos/ShowCore.app" -ov -format UDZO "showcore-$v-${{ matrix.label }}.dmg"
           else
             cp target/${{ matrix.target }}/release/bundle/nsis/*-setup.exe "showcore-$v-${{ matrix.label }}-setup.exe"
           fi

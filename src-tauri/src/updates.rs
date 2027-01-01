@@ -40,7 +40,7 @@ pub fn check() -> Result<Update, String> {
         .into();
     let body = agent
         .get(LATEST)
-        .header("User-Agent", "showcore")
+        .header("User-Agent", "ShowCore")
         .header("Accept", "application/vnd.github+json")
         .call()
         .map_err(|e| format!("could not reach GitHub: {e}"))?

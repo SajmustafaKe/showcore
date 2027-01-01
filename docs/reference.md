@@ -55,16 +55,16 @@ To remove a saved secret, open **Keychain Access** and search for `dev.showcore.
 
 | Problem | What to do |
 |---|---|
-| "showcore is damaged" or "cannot be opened" | The app is not signed. Run `xattr -dr com.apple.quarantine /Applications/showcore.app`, or right-click the app and choose **Open**. |
+| "ShowCore is damaged" or "cannot be opened" | The app is not signed. Run `xattr -dr com.apple.quarantine /Applications/ShowCore.app`, or right-click the app and choose **Open**. |
 | macOS asks for a Keychain password | Choose **Always Allow**. It can ask again after an update. |
 | The projector shows nothing | Press **Open / refresh outputs**. The right column should say ON AIR or Screen blank, not No output open. |
 | Text is wrong on screen | Press **Blank screen** (C), then fix it. |
-| The phone cannot open the remote | Same Wi-Fi? Some guest networks block devices from each other. Check the computer's firewall allows showcore. |
+| The phone cannot open the remote | Same Wi-Fi? Some guest networks block devices from each other. Check the computer's firewall allows ShowCore. |
 | A phone link stopped working | Someone pressed **New address**, or the remote was never started. Start it and use the new link. |
 | OBS will not connect | Enable the WebSocket server in OBS (version 33.0.2 or later), then check address, port and password. |
 | MIDI device missing | Press **Refresh** in Outside controls, and make sure no other program holds the device. |
 | Assistant says not connected | Open Settings > Assistant, check the key, and press **Test connection**. |
-| Screen share is blank | macOS: System Settings > Privacy & Security > Screen Recording, allow showcore, restart it. |
+| Screen share is blank | macOS: System Settings > Privacy & Security > Screen Recording, allow ShowCore, restart it. |
 | An imported PowerPoint has no pictures | Import keeps words only. Export the slides as images and use **Slideshow from images…**. |
 
 ## Known limits

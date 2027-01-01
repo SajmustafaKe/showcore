@@ -157,7 +157,7 @@ fn listen_midi(
     if config.midi_device.is_empty() {
         return Ok(None);
     }
-    let input = MidiInput::new("showcore").map_err(|e| e.to_string())?;
+    let input = MidiInput::new("ShowCore").map_err(|e| e.to_string())?;
     let port = input
         .ports()
         .into_iter()
@@ -241,7 +241,7 @@ pub async fn input_set_config(app: AppHandle, config: Config) -> Result<(), Stri
 
 #[tauri::command]
 pub fn midi_ports() -> Vec<String> {
-    let Ok(input) = MidiInput::new("showcore") else {
+    let Ok(input) = MidiInput::new("ShowCore") else {
         return vec![];
     };
     input

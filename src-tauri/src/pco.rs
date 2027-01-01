@@ -1,4 +1,4 @@
-//! Planning Center Services: reads a plan's order of service so it can become a showcore service.
+//! Planning Center Services: reads a plan's order of service so it can become a ShowCore service.
 //! A Personal Access Token (App ID and secret, made at api.planningcenteronline.com/oauth/applications)
 //! is sent as HTTP Basic auth. Songs come in with the lyrics of the arrangement chosen in the plan.
 // shortcut: the arrangement's lyrics are imported once each, as stored; the plan's own section order

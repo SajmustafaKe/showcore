@@ -29,7 +29,7 @@
     <button disabled={busy} onclick={check}>{busy ? t("Working…") : t("Check for updates")}</button>
     {#if update}<button onclick={() => openReleasePage()}>{t("Download")} {update.latest}</button>{/if}
   </div>
-  <label class="check"><input type="checkbox" checked={prefs.updateCheck} onchange={(e) => setUpdateCheck(e.currentTarget.checked)} /> {t("Check when showcore starts")}</label>
+  <label class="check"><input type="checkbox" checked={prefs.updateCheck} onchange={(e) => setUpdateCheck(e.currentTarget.checked)} /> {t("Check when ShowCore starts")}</label>
   <div class="muted">{t("This only asks GitHub which version is newest. Nothing is downloaded or installed until you do it.")}</div>
   {#if update}<div role="status">{t("A new version is out:")} {update.latest} ({t("you have")} {update.current})</div>{/if}
   {#if upToDate}<div class="muted" role="status">{upToDate}</div>{/if}

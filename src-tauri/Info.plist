@@ -3,6 +3,6 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>showcore listens to the preacher to suggest Bible references. Audio is processed on this computer and never stored or sent.</string>
+  <string>ShowCore listens to the preacher to suggest Bible references. Audio is processed on this computer and never stored or sent.</string>
 </dict>
 </plist>

@@ -99,7 +99,7 @@ fn open(c: &Config) -> Result<Socket, String> {
 fn request(c: &Config, kind: &str, data: Value) -> Result<Value, String> {
     let mut ws = open(c)?;
     ws.send(Message::text(
-        json!({ "op": 6, "d": { "requestType": kind, "requestId": "showcore", "requestData": data } }).to_string(),
+        json!({ "op": 6, "d": { "requestType": kind, "requestId": "ShowCore", "requestData": data } }).to_string(),
     ))
     .map_err(|e| e.to_string())?;
     let answer = loop {

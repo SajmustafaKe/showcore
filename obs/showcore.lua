@@ -1,6 +1,6 @@
--- showcore for OBS: Next / Previous / Blank hotkeys that press the buttons of showcore's phone remote.
--- OBS: Tools > Scripts > + > pick this file, paste the remote link (showcore Settings > Phone remote) into
--- "Remote link", then bind keys in Settings > Hotkeys ("showcore: Next slide", ...).
+-- ShowCore for OBS: Next / Previous / Blank hotkeys that press the buttons of ShowCore's phone remote.
+-- OBS: Tools > Scripts > + > pick this file, paste the remote link (ShowCore Settings > Phone remote) into
+-- "Remote link", then bind keys in Settings > Hotkeys ("ShowCore: Next slide", ...).
 -- The link carries a new token each time the remote is started, so paste it again after a restart.
 -- shortcut: shells out to curl (macOS, Windows 10+ and Linux have it); OBS Lua has no HTTP client.
 
@@ -10,7 +10,7 @@ local link = ""
 local function press(command)
   local base, token = link:match("^(https?://[^/]+)/%?t=(%w+)")
   if not base then
-    obs.script_log(obs.LOG_WARNING, "showcore: paste the remote link first")
+    obs.script_log(obs.LOG_WARNING, "ShowCore: paste the remote link first")
     return
   end
   local url = string.format("%s/api/cmd?c=%s&t=%s", base, command, token)
@@ -19,14 +19,14 @@ local function press(command)
 end
 
 local keys = {
-  { id = "showcore.next", label = "showcore: Next slide", command = "next" },
-  { id = "showcore.prev", label = "showcore: Previous slide", command = "prev" },
-  { id = "showcore.clear", label = "showcore: Blank screen", command = "clear" },
+  { id = "showcore.next", label = "ShowCore: Next slide", command = "next" },
+  { id = "showcore.prev", label = "ShowCore: Previous slide", command = "prev" },
+  { id = "showcore.clear", label = "ShowCore: Blank screen", command = "clear" },
 }
 local handles = {}
 
 function script_description()
-  return "Hotkeys for showcore (church presentation): next, previous and blank, sent to its phone remote."
+  return "Hotkeys for ShowCore (church presentation): next, previous and blank, sent to its phone remote."
 end
 
 function script_properties()

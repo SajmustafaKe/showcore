@@ -316,7 +316,7 @@ const SW: Record<string, string> = {
   "Resize the output column": "Badilisha upana wa safu ya matokeo",
   "Updates": "Masasisho",
   "Check for updates": "Angalia masasisho",
-  "Check when showcore starts": "Angalia showcore inapofunguliwa",
+  "Check when ShowCore starts": "Angalia ShowCore inapofunguliwa",
   "You have the latest version.": "Una toleo la hivi karibuni.",
   "Could not check for updates.": "Imeshindwa kuangalia masasisho.",
   "This only asks GitHub which version is newest. Nothing is downloaded or installed until you do it.": "Hii inauliza GitHub tu ni toleo lipi jipya zaidi. Hakuna kinachopakuliwa wala kusakinishwa mpaka wewe ufanye hivyo.",

@@ -1,4 +1,4 @@
-# showcore user guide
+# ShowCore user guide
 
 For the person who runs the screen on Sunday, and for whoever prepares the service during the week. No technical knowledge is needed except in the last two sections.
 
@@ -37,7 +37,7 @@ Do these once, then only when something changes.
 1. **Language.** Settings (gear icon) > Language: English or Kiswahili. The whole interface changes.
 2. **Layout and theme.** Settings > Layout offers three arrangements (A Cards, B Command bar, C Island) and a light or dark theme. Dark is easier in a dim hall.
 3. **Open the outputs.** Connect the projector, then press **Open / refresh outputs**. The output opens full screen on the second display. If there is only one display you get a window you can move.
-4. **Check what the audience sees.** The right column shows the same picture. The label above it says **ON AIR**, **Screen blank**, or **No output open**; if the last one is showing, the projector is not connected to showcore yet. Press **Open output**.
+4. **Check what the audience sees.** The right column shows the same picture. The label above it says **ON AIR**, **Screen blank**, or **No output open**; if the last one is showing, the projector is not connected to ShowCore yet. Press **Open output**.
 5. **Choose how things go live.** Settings > Going live > *Cue before going live*. When it is on, clicking an item or pressing Enter only **cues** it (green); **Next** or **Take** sends it. When it is off, a click sends it straight away. For a volunteer who is new, keep it on.
 
 ## 3. Running the service
@@ -91,7 +91,7 @@ Open the **Songs** tab.
 - **Word colours.** Select some words in the lyrics, pick a colour, and press **Colour selection**. The words get a mark like `{#ff0000}Hallelujah{/}`, which shows in the colour on every screen. **Clear colour** removes it from the selection. Colour first, then split slides; a colour does not carry from one line to the next.
 - **Text size for one song.** The **Text size** slider at the bottom of the editor (40% to 100%) sizes this song only, on top of its theme's text size.
 - **Translation.** The editor has a second box, *Translation (optional, same sections)*. Use the same headers; the translation shows beneath each line group on screen. Settings > Text > *Hide song translation* turns it off for the audience.
-- **Find lyrics online.** The editor can look up lyrics by title from lrclib.net. Check your church's licence before projecting anything you find; showcore does not do that for you.
+- **Find lyrics online.** The editor can look up lyrics by title from lrclib.net. Check your church's licence before projecting anything you find; ShowCore does not do that for you.
 - **Import songs…** reads `.txt` files (SongSelect or plain; plain files use the file name as the title), SongSelect `.usr` and OpenLyrics `.xml`.
 
 ## 6. The service plan
@@ -144,7 +144,7 @@ The **Media** tab holds the extras.
 - **Output.** The audience screen. **Open / refresh outputs** after plugging in or unplugging a display.
 - **Stage monitor.** A separate window for the worship team showing the current and next slide, the timer, the stage message and cue notes. Open it from the top bar, and drag it to the second screen or an old tablet's browser.
 - **Browser source for OBS or vMix.** Start the phone remote (see below). It shows two links. The second one, ending in `/obs?t=…`, is the picture without any controls. In OBS add a *Browser* source with that URL (any size). Set the background to **transparent** (section 8) to place text over video.
-- **OBS scenes.** In OBS, turn on *Tools > WebSocket Server Settings > Enable WebSocket server* (OBS 33.0.2 or later). In showcore Settings > **OBS Studio**: address, port, password if you set one, then **Connect and load scenes**. You can choose a scene for *When something goes live* and *When the screen is blanked*, so the stream cuts to the right camera on its own, or choose *Leave OBS alone*. A scene can also be switched from a button or pad (section 11).
+- **OBS scenes.** In OBS, turn on *Tools > WebSocket Server Settings > Enable WebSocket server* (OBS 33.0.2 or later). In ShowCore Settings > **OBS Studio**: address, port, password if you set one, then **Connect and load scenes**. You can choose a scene for *When something goes live* and *When the screen is blanked*, so the stream cuts to the right camera on its own, or choose *Leave OBS alone*. A scene can also be switched from a button or pad (section 11).
 - **OBS dock and hotkeys.** The first link also works as an OBS custom browser dock (View > Docks > Custom Browser Docks). A Lua script for hotkeys is in the repository's `obs` folder.
 
 ## 11. Controlling from a phone, pad or Stream Deck
@@ -174,7 +174,7 @@ Start in the right column: **Phone remote** > **Start phone remote**.
 If your church plans in Planning Center Services:
 
 1. At api.planningcenteronline.com/oauth/applications make a Personal Access Token. It gives an Application ID and a Secret.
-2. In showcore Settings > **Planning Center**, paste both and press **Connect and load plans**.
+2. In ShowCore Settings > **Planning Center**, paste both and press **Connect and load plans**.
 3. Pick the plan, the service type, and **Import as a new service**. Songs arrive with the lyrics of the arrangement used in the plan.
 
 Limits: the plan's repeated chorus order is not applied, and media and attachments are not imported. Only the first 100 items and 15 future and 15 past plans are read.
@@ -210,9 +210,9 @@ In the right column, **Listen for Scripture** listens to the speaker and **sugge
 
 ## 15. Updates, your data and privacy
 
-- **Updates.** When showcore starts it asks GitHub which release is newest. If there is a newer one, **Update available: 0.x.y** appears in the bottom bar; click it to open the download page. Settings > **Updates** has **Check for updates** and a switch to stop the check at start-up. Nothing is downloaded or installed for you: see [Updating](updating.md). If the computer is offline the check just does nothing.
+- **Updates.** When ShowCore starts it asks GitHub which release is newest. If there is a newer one, **Update available: 0.x.y** appears in the bottom bar; click it to open the download page. Settings > **Updates** has **Check for updates** and a switch to stop the check at start-up. Nothing is downloaded or installed for you: see [Updating](updating.md). If the computer is offline the check just does nothing.
 
 - Songs, services, themes and settings are in `~/Library/Application Support/dev.showcore.app`. Updating the app keeps them. To back up, copy that folder.
 - Passwords and keys (OBS, Planning Center, Assistant, speech) are stored in the macOS Keychain, not in the settings files. The first time you open a newer version, macOS may ask to allow access: choose **Always Allow**.
-- The phone remote and the audience page work on your own network only. showcore does not send usage data anywhere. The update check is a plain request to GitHub, which sees the computer's address like any web visit.
+- The phone remote and the audience page work on your own network only. ShowCore does not send usage data anywhere. The update check is a plain request to GitHub, which sees the computer's address like any web visit.
 - The Assistant and the cloud speech engine are the only parts that send text or audio outside your network, and only when you turn them on.

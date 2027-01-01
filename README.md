@@ -1,4 +1,4 @@
-# showcore
+# ShowCore
 
 A church presentation tool written in Rust (Tauri 2, Svelte 5). Scripture, songs and a service plan on one screen, with English and Swahili as first-class languages. Built to cover what a small church needs from FreeShow, TheOpenPresenter and Bible Song Pro in one app.
 
@@ -26,7 +26,7 @@ A church presentation tool written in Rust (Tauri 2, Svelte 5). Scripture, songs
 
 ## Install
 
-Easiest: download the Mac `.dmg` (Apple Silicon or Intel) or the Windows installer (new, untested) from the [latest release](https://github.com/SajmustafaKe/showcore/releases/latest), drag showcore to Applications, and see [Getting updates](docs/updating.md) for the first-launch steps. To build from source instead:
+Easiest: download the Mac `.dmg` (Apple Silicon or Intel) or the Windows installer (new, untested) from the [latest release](https://github.com/SajmustafaKe/showcore/releases/latest), drag ShowCore to Applications, and see [Getting updates](docs/updating.md) for the first-launch steps. To build from source instead:
 
 It is developed and tested on macOS (Intel, macOS 26). Apple Silicon builds and Windows installers are made by the release workflow but not yet tested by hand.
 
@@ -41,7 +41,7 @@ export CXXFLAGS="-D_LIBCPP_DISABLE_AVAILABILITY"   # needed on recent macOS
 npx tauri build
 ```
 
-The app is at `target/release/bundle/macos/showcore.app`. Copy it to `/Applications`. The build is unsigned, so macOS may block the first launch: run `xattr -dr com.apple.quarantine /Applications/showcore.app`, or right-click the app and choose Open. macOS may also ask for Keychain access, so choose Always Allow.
+The app is at `target/release/bundle/macos/ShowCore.app`. Copy it to `/Applications`. The build is unsigned, so macOS may block the first launch: run `xattr -dr com.apple.quarantine /Applications/ShowCore.app`, or right-click the app and choose Open. macOS may also ask for Keychain access, so choose Always Allow.
 
 To work on it, run `npx tauri dev`. Checks: `cargo fmt`, `cargo clippy --workspace --all-targets`, `cargo test --workspace`, `npm run check` in `ui/`, and `npm run e2e` in `ui/` (browser tests of the real UI against a stubbed backend; first run needs `npx playwright install chromium`).
 

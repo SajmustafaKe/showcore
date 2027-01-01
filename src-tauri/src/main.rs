@@ -1162,7 +1162,7 @@ fn open_stage(app: AppHandle) -> Result<(), String> {
         return window.set_focus().map_err(|e| e.to_string());
     }
     WebviewWindowBuilder::new(&app, "stage", WebviewUrl::App("stage.html".into()))
-        .title("showcore stage")
+        .title("ShowCore stage")
         .inner_size(960.0, 540.0)
         .build()
         .map(drop)
@@ -1177,7 +1177,7 @@ fn parse_reference(text: String) -> Option<ParsedReference> {
     })
 }
 
-/// Imports the Bible XML files the user picks (showcore, Zefania or numbered `<book>` layout), named by file.
+/// Imports the Bible XML files the user picks (ShowCore, Zefania or numbered `<book>` layout), named by file.
 /// Returns what happened per file; empty when the dialog was cancelled.
 #[tauri::command]
 async fn import_bibles(app: AppHandle, state: State<'_, AppState>) -> Result<Vec<String>, String> {
@@ -1859,7 +1859,7 @@ fn sync_output_windows(app: &AppHandle) -> tauri::Result<Vec<String>> {
 fn open_output(app: &AppHandle, plan: &OutputPlan) -> tauri::Result<()> {
     let builder =
         WebviewWindowBuilder::new(app, &plan.label, WebviewUrl::App("output.html".into()))
-            .title("showcore output");
+            .title("ShowCore output");
     match &plan.placement {
         Placement::Preview => {
             builder.inner_size(960.0, 540.0).build()?;
@@ -2366,5 +2366,5 @@ fn main() {
             Ok(())
         })
         .run(tauri::generate_context!())
-        .expect("error while running showcore");
+        .expect("error while running ShowCore");
 }
