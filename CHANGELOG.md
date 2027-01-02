@@ -2,6 +2,10 @@
 
 All notable changes to ShowCore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## 0.1.9
+
+- Find lyrics online is better: it sends the title and artist separately, tries spelling variants, adds lyrics.ovh as a second source, removes duplicates, ranks by match, tags each result with its language and source, and lists songs already in your library first. New: a built-in pack of six public-domain English hymns, and **Import page text** to pull the words from a web page you name.
+
 ## 0.1.8
 
 - Fixed: on a Mac with a Retina screen and an external screen, the audience window could open on the laptop screen and cover the operator window. It now opens on the external screen.

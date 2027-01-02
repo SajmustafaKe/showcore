@@ -7,8 +7,9 @@ export const currentFrame = () => invoke<Frame>("current_frame");
 export const setLook = (look: Look) => invoke<void>("set_look", { look });
 export const send = (cmd: Command) => invoke<void>("send", { cmd });
 export const completeReference = (text: string) => invoke<string | null>("complete_reference", { text });
-export type LyricsHit = { title: string; artist: string; lyrics: string };
-export const findLyrics = (query: string) => invoke<LyricsHit[]>("find_lyrics", { query });
+export type LyricsHit = { title: string; artist: string; lyrics: string; source: string; language: string };
+export const findLyrics = (title: string, artist: string, lang: string) => invoke<LyricsHit[]>("find_lyrics", { title, artist, lang });
+export const importLyricsPage = (url: string) => invoke<LyricsHit>("import_lyrics_page", { url });
 export const importBibles = () => invoke<string[]>("import_bibles");
 export const parseReference = (text: string) => invoke<ParsedReference | null>("parse_reference", { text });
 /** Songs whose title or lyrics contain every word typed. */

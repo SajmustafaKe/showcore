@@ -90,3 +90,27 @@ test("Help opens on F1, searches the guide and follows a link", async ({ page })
   await page.keyboard.press("Escape");
   await expect(help).toBeHidden();
 });
+
+test("Find lyrics sends title and artist apart, lists your library and tags language and source", async ({ page }) => {
+  await page.getByRole("tab", { name: "Songs" }).first().click();
+  await page.getByRole("button", { name: "New song" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Upewe Sifa");
+  await page.getByLabel("Artist (optional)").fill("Papa Smile");
+  await page.getByRole("button", { name: "Find lyrics online" }).click();
+  const [find] = await calls(page, "find_lyrics");
+  expect(find.args).toMatchObject({ title: "Upewe Sifa", artist: "Papa Smile", lang: "en" });
+  const list = page.getByRole("list", { name: "Lyrics found online" });
+  await expect(list.getByText("In your library")).toBeVisible();
+  await expect(list.getByText("Papa Smile · Swahili · lrclib.net")).toBeVisible();
+  await list.getByRole("button", { name: "Use: Upewe Sifa", exact: true }).click();
+  await expect(page.getByLabel("Lyrics", { exact: true })).toHaveValue(/Wewe ni mkuu/);
+});
+
+test("Import page text offers the page as a hit to use", async ({ page }) => {
+  await page.getByRole("tab", { name: "Songs" }).first().click();
+  await page.getByRole("button", { name: "New song" }).click();
+  await page.getByLabel("Web page with the lyrics").fill("https://example.org/song");
+  await page.getByRole("button", { name: "Import page text" }).click();
+  await page.getByRole("button", { name: "Use: Page song" }).click();
+  await expect(page.getByLabel("Lyrics", { exact: true })).toHaveValue("Line one\nLine two");
+});

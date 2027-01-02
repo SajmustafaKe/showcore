@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { addSong, findLyrics, getSong, updateSong, type LyricsHit } from "../lib/api";
+  import { addSong, findLyrics, getSong, importLyricsPage, searchSongs, updateSong, type LyricsHit } from "../lib/api";
   import { trapTab } from "../lib/dialog";
-  import { t } from "../lib/i18n.svelte";
+  import { i18n, t } from "../lib/i18n.svelte";
+  import type { SongHit } from "../lib/types";
 
   // One dialog for a new or an existing song: find the words online (BSP's Auto-Lyrics Search), type
   // or paste them with section chips (BSP's Quick bar), and add a translation under the same sections.
@@ -15,6 +16,8 @@
   let size = $state(100);
   let colour = $state("#ffd700");
   let hits = $state<LyricsHit[] | null>(null);
+  let mine = $state<SongHit[]>([]); // songs already in the library that match the title
+  let url = $state("");
   let error = $state("");
   let busy = $state(false);
   let dialog: HTMLElement;
@@ -43,11 +46,28 @@
     }
     busy = false;
   }
-  const search = () => attempt(async () => (hits = await findLyrics(`${title} ${artist}`.trim())));
+  const search = () =>
+    attempt(async () => {
+      mine = (await searchSongs(title.trim())).filter((h) => h.id !== id).slice(0, 5);
+      hits = await findLyrics(title, artist, i18n.lang);
+    });
+  const fromPage = () =>
+    attempt(async () => {
+      mine = [];
+      hits = [await importLyricsPage(url)];
+    });
+  async function useMine(hit: SongHit) {
+    const song = await getSong(hit.id);
+    if (song) lyrics = song.lyrics;
+    hits = null;
+    mine = [];
+  }
+  const LANGS: Record<string, string> = { sw: "Swahili", en: "English" };
   function use(hit: LyricsHit) {
     lyrics = hit.lyrics;
     if (!title.trim()) title = hit.title;
     hits = null;
+    mine = [];
   }
   const save = () => attempt(async () => {
     if (id === null) await addSong(title, lyrics, translation, size);
@@ -112,17 +132,31 @@
       <input class="grow" aria-label={t("Artist (optional)")} placeholder={t("Artist (optional)")} bind:value={artist} onkeydown={(e) => e.key === "Enter" && title.trim().length > 1 && search()} />
       <button disabled={title.trim().length < 2 || busy} onclick={search}>{t("Find lyrics online")}</button>
     </div>
+    <div class="row">
+      <input class="grow" type="url" aria-label={t("Web page with the lyrics")} placeholder={t("Or paste the address of a web page with the lyrics")} bind:value={url} onkeydown={(e) => e.key === "Enter" && url.trim() && fromPage()} />
+      <button disabled={!url.trim() || busy} onclick={fromPage}>{t("Import page text")}</button>
+    </div>
     {#if hits}
       <div class="hits" role="list" aria-label={t("Lyrics found online")}>
+        {#each mine as m}
+          <div class="hit" role="listitem">
+            <span class="grow">{m.title} <span class="muted">· {t("In your library")}</span></span>
+            <button aria-label={`${t("Use")}: ${m.title}`} onclick={() => useMine(m)}>{t("Use")}</button>
+          </div>
+        {/each}
         {#each hits as hit}
           <div class="hit" role="listitem">
-            <span class="grow">{hit.title} <span class="muted">· {hit.artist}</span></span>
-            <button onclick={() => use(hit)}>{t("Use")}</button>
+            <span class="grow">
+              {hit.title}
+              <span class="muted">· {[hit.artist, LANGS[hit.language] && t(LANGS[hit.language]), hit.source].filter(Boolean).join(" · ")}</span>
+            </span>
+            <button aria-label={`${t("Use")}: ${hit.title}`} onclick={() => use(hit)}>{t("Use")}</button>
           </div>
-        {:else}
-          <p class="muted">{t("No lyrics found.")}</p>
         {/each}
-        <p class="muted">{t("Lyrics come from lrclib.net. Check your church's licence before projecting them.")}</p>
+        {#if !hits.length && !mine.length}
+          <p class="muted">{t("No lyrics found.")}</p>
+        {/if}
+        <p class="muted">{t("Check your church's licence before projecting lyrics. Text imported from a web page may include menus: delete what is not the song.")}</p>
       </div>
     {/if}
 

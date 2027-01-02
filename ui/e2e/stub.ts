@@ -24,6 +24,9 @@ export async function stubBackend(page: Page) {
     const answers: Record<string, unknown> = {
       snapshot, current_frame: frame, list_translations: { names: [], active: "" }, check_update: { current: "0.0.0", latest: "0.0.0", newer: false, url: "" }, list_themes: { themes: [{ id: 1, theme }], active: 1 },
       list_services: { services: [], current: null }, list_songs: [{ id: 1, title: song.title }], get_song: song,
+      search_songs: [{ id: 7, title: "Upewe Sifa (mine)", snippet: "" }],
+      find_lyrics: [{ title: "Upewe Sifa", artist: "Papa Smile", lyrics: "[Verse 1]\nWewe ni mkuu", source: "lrclib.net", language: "sw" }],
+      import_lyrics_page: { title: "Page song", artist: "", lyrics: "Line one\nLine two", source: "example.org", language: "" },
       voice_status: { model: false, running: false, cloud: false }, voice_config: { engine: "local", has_key: false },
     };
     w.__calls = [];

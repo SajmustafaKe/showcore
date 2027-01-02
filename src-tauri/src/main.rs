@@ -1220,10 +1220,22 @@ async fn import_bibles(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     Ok(notes)
 }
 
-/// Songs matching `query` on lrclib.net, with their lyrics.
+/// Lyrics for a title (and artist) from the hymn pack and the online sources, best match first.
 #[tauri::command]
-async fn find_lyrics(query: String) -> Result<Vec<lyrics::LyricsHit>, String> {
-    tauri::async_runtime::spawn_blocking(move || lyrics::search(&query))
+async fn find_lyrics(
+    title: String,
+    artist: String,
+    lang: String,
+) -> Result<Vec<lyrics::LyricsHit>, String> {
+    tauri::async_runtime::spawn_blocking(move || lyrics::search(&title, &artist, &lang))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// The plain text of one web page, to tidy into a song.
+#[tauri::command]
+async fn import_lyrics_page(url: String) -> Result<lyrics::LyricsHit, String> {
+    tauri::async_runtime::spawn_blocking(move || lyrics::import_page(&url))
         .await
         .map_err(|e| e.to_string())?
 }
@@ -2247,6 +2259,7 @@ fn main() {
             search_verses,
             complete_reference,
             find_lyrics,
+            import_lyrics_page,
             check_update,
             open_release_page,
             obs_config,
