@@ -2,6 +2,10 @@
 
 All notable changes to ShowCore. Newest first. Versions are published on the [Releases page](https://github.com/SajmustafaKe/showcore/releases).
 
+## 0.1.8
+
+- Fixed: on a Mac with a Retina screen and an external screen, the audience window could open on the laptop screen and cover the operator window. It now opens on the external screen.
+
 ## 0.1.7
 
 - **Help** inside the app: the user guide, the reference and the update notes, searchable, from the **?** button in the top bar, F1 or the ? key. The guide is in English only for now.

@@ -35,7 +35,7 @@ use std::{
     sync::{Mutex, MutexGuard},
 };
 use tauri::{
-    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewUrl,
+    AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, State, WebviewUrl,
     WebviewWindowBuilder,
 };
 use tauri_plugin_dialog::DialogExt;
@@ -1867,8 +1867,21 @@ fn open_output(app: &AppHandle, plan: &OutputPlan) -> tauri::Result<()> {
         Placement::Fullscreen(m) => {
             let window = builder.decorations(false).visible(false).build()?;
             // Position on the target monitor first so fullscreen picks that monitor.
-            window.set_position(PhysicalPosition::new(m.x, m.y))?;
-            window.set_size(PhysicalSize::new(m.width, m.height))?;
+            // Logical units of the target monitor: a physical position would be scaled by the
+            // window's own monitor, which lands on the wrong screen when the two differ (Retina + external).
+            let scale = app
+                .available_monitors()?
+                .iter()
+                .find(|mon| mon.position().x == m.x && mon.position().y == m.y)
+                .map_or(1.0, tauri::Monitor::scale_factor);
+            window.set_position(LogicalPosition::new(
+                f64::from(m.x) / scale,
+                f64::from(m.y) / scale,
+            ))?;
+            window.set_size(LogicalSize::new(
+                f64::from(m.width) / scale,
+                f64::from(m.height) / scale,
+            ))?;
             #[cfg(target_os = "macos")]
             window.set_simple_fullscreen(true)?; // no Spaces animation, hides menu bar on that screen
             #[cfg(not(target_os = "macos"))]
